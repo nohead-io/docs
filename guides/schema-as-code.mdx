@@ -9,7 +9,7 @@ The `nohead` CLI keeps a project's schema in a file, `nohead.schema.yaml`. You c
 [Install the CLI](/cli/overview#install), then sign in:
 
 ```bash
-nohead login    # approve a key for the project in the web app
+nohead login    # approve the CLI in the browser, with changing collections and fields
 ```
 
 Pulling needs a project API key with `schema:read`. Pushing needs `schema:write` and `records:read` too, on a key with **Published records only** off: push checks migrations and stricter field settings against the records first. Previewing migrations in `diff` needs the same. In CI, set `NOHEAD_API_KEY` instead of logging in.

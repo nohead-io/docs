@@ -10,15 +10,19 @@ Every command also takes the [global options](/cli/commands/global-options), suc
 
 ## `nohead login`
 
-Sign in with the browser and save an API key for the project you choose; a key piped in is checked and saved as it is (echo $KEY \| nohead login)
+Sign in with the browser, choosing the projects and what the CLI may do; a project API key piped in is checked and saved as it is (echo $KEY \| nohead login)
 
 ```bash
 nohead login [options]
 ```
 
+| Option | |
+|---|---|
+| `--code <code>` | Finish a sign-in left waiting with the code its page showed (no browser or terminal here, as for a coding agent) |
+
 ## `nohead logout`
 
-Forget the API key saved for the project in use (the key itself stays valid; revoke it in the web app)
+Sign the CLI out of the API in use, or forget the API key saved for the project in use (revoke a key in the web app)
 
 ```bash
 nohead logout [options]
