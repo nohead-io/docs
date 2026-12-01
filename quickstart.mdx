@@ -27,7 +27,7 @@ description: Create a project, publish a record and fetch it from your code.
     export NOHEAD_API_KEY=nohead_pk_...
     ```
 
-    The SDKs read the key from `NOHEAD_API_KEY` when you don't pass one. They don't read the key that `nohead login` saves for the [CLI](/cli/overview), so even after signing in there, your app needs a key like this one.
+    The SDKs read the key from `NOHEAD_API_KEY` when you don't pass one. They don't use the [CLI](/cli/overview)'s sign-in (`nohead login`), so even after signing in there, your app needs a key like this one.
   </Step>
   <Step title="Fetch your content">
     List the collection's records: a published-only key sees only the published ones. With an API key, you can use the collection's slug instead of its ID.

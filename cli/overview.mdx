@@ -17,49 +17,54 @@ nohead --version                    # the CLI's version, then the SDK's
 ```
 
 <Tip>
-Pin a version in CI, such as `npx nohead@0.12`, so an upgrade is a change you choose. Until 1.0, any release may break scripts that use the CLI; its [releases](https://github.com/nohead-io/nohead-cli/releases) mark what under **Breaking**.
+Pin a version in CI, such as `npx nohead@0.13`, so an upgrade is a change you choose. Until 1.0, any release may break scripts that use the CLI; its [releases](https://github.com/nohead-io/nohead-cli/releases) mark what under **Breaking**.
 </Tip>
 
 ## Sign in
 
 ```bash
-nohead login    # opens the web app to approve: choose the project, scopes and expiry
-nohead whoami   # the key, the project in use and its scopes
+nohead login    # opens the browser to approve: choose the projects and what the CLI may do
+nohead whoami   # the credentials in use, the project in use and where it came from
 ```
 
-`nohead login` shows a code and opens the web app, where you check the code matches and choose the project, the [API key](/guides/api-keys)'s scopes and its expiry. Any member of the project's organization can approve, with the scopes their role allows. The CLI then saves the new key, named after your machine, for its project, in a file only you can read. Over SSH or without a browser, open the link it prints on any device. In a folder linked with `nohead link`, or with `--project` or `NOHEAD_PROJECT`, the key is for that project: the page offers no other. Only approve a code your own terminal just showed: never approve a sign-in from a link someone sent you.
+`nohead login` opens Nohead's approval page in your browser, as an app [connecting to the MCP server](/guides/mcp#connect-by-signing-in) does. Choose the projects the CLI may work in, or **All my projects (current and future)**, its **Access**, and whether it may change collections and fields, which `schema push` needs and which starts ticked. Allow it only if your own terminal just started it. The CLI then works as you, within your role in those projects, and its sign-in renews itself.
 
-The saved key is for the CLI alone: the [SDKs](/sdks/overview) read `NOHEAD_API_KEY` from the environment, not the CLI's keys. For an app, create a key under **API keys** in the web app and set it as `NOHEAD_API_KEY` in the app's environment.
+Where no browser opens, as over SSH, the CLI prints a link to open on any device, and the page shows a code to paste into the terminal. With no terminal either, as for a coding agent, `nohead login` prints the link and exits: open it, choose **Allow**, and finish with `nohead login --code <the code it shows>` within a minute.
 
-An API key belongs to one project, so to work on several, log in once for each: the keys are saved side by side. Approving another sign-in from the same machine for the same project replaces the key: the CLI saves the new one, and the earlier one is revoked. To save a key you already have, pipe it in: `echo "$NOHEAD_API_KEY" | nohead login`, or from the clipboard, `pbpaste | nohead login` on macOS (`wl-paste` or `xclip -o` on Linux, `Get-Clipboard` in PowerShell). `nohead logout` forgets the saved key of the project in use; the key itself stays valid until you revoke it under **Connected apps** on your **Account** page, or approve another sign-in from that machine for that project. It also ends when you leave the organization or delete your account.
+One sign-in covers its projects: choose one for a command as below, or none when it reaches only one. It is listed as **Nohead CLI** under **Connected apps** on your **Account** page, where you can revoke it, and it ends when it goes unused for 90 days or you delete your account. `nohead logout` signs the CLI out and revokes it.
+
+The sign-in is for the CLI alone: the [SDKs](/sdks/overview) read `NOHEAD_API_KEY` from the environment, not the CLI's sign-in. For an app, create a key under **API keys** in the web app and set it as `NOHEAD_API_KEY` in the app's environment.
+
+To use an [API key](/guides/api-keys) you already have, pipe it in: `echo "$NOHEAD_API_KEY" | nohead login`, or from the clipboard, `pbpaste | nohead login` on macOS (`wl-paste` or `xclip -o` on Linux, `Get-Clipboard` in PowerShell). The CLI saves it for its project, in a file only you can read, and uses it in that project instead of the sign-in; there, `nohead logout` forgets the key, which stays valid until you revoke it in the web app.
 
 ## Projects
 
-Choosing a project chooses its saved key. A command works in the first of:
+A command works in the first of:
 
 1. `--project <id>`
 2. `NOHEAD_PROJECT`
 3. the project in the nearest `nohead.json`, in the current folder or a folder above it
 4. the project of the only saved key
+5. the only project the sign-in reaches
 
-With keys saved for several projects and none chosen, a command exits with `2` and lists the projects and the ways to choose one. `nohead whoami` shows the project in use and where it came from.
+With a sign-in that reaches several projects, or keys saved for several, and none chosen, a command exits with `2` and says how to choose one. `nohead whoami` shows the project in use and where it came from.
 
 ```bash
 nohead link prj_...   # this folder and the folders below it use that project
 ```
 
-`nohead link` writes `nohead.json`, `{ "project": "prj_..." }`, in the current folder. It holds no secret, so commit it: each teammate logs in once with a key of that project, and a coding agent working in the folder stays in its project too. To unlink a folder, delete its `nohead.json`.
+`nohead link` writes `nohead.json`, `{ "project": "prj_..." }`, in the current folder. It holds no secret, so commit it: each teammate signs in once, and a coding agent working in the folder stays in its project too. To unlink a folder, delete its `nohead.json`.
 
-In CI, or for an agent that should act with a key of its own, set `NOHEAD_API_KEY` instead of logging in. It wins over saved keys and works in its own project (or the one given with `--project` or `NOHEAD_PROJECT`); `nohead.json` doesn't apply to it.
+In CI, or for an agent that should act with a key of its own, set `NOHEAD_API_KEY` instead of logging in. It wins over saved keys and the sign-in, and works in its own project (or the one given with `--project` or `NOHEAD_PROJECT`); `nohead.json` doesn't apply to it.
 
 ## Configuration
 
-Flags win over environment variables, which win over `nohead.json` and saved keys.
+Flags win over environment variables, which win over `nohead.json`, saved keys and the sign-in.
 
 | Setting | Flag | Environment |
 |---|---|---|
 | API key | none | `NOHEAD_API_KEY` |
-| Project | `--project <id>` | `NOHEAD_PROJECT` (default: the nearest `nohead.json`, then the only saved key; with `NOHEAD_API_KEY`, the key's project) |
+| Project | `--project <id>` | `NOHEAD_PROJECT` (default: the nearest `nohead.json`, then the only saved key, then the sign-in's only project; with `NOHEAD_API_KEY`, the key's project) |
 | Change note | `--note <text>` | none: kept with record revisions, merges and schema changes |
 | Idempotency | `--idempotency-key <key>` | none: the same key and request return the first result for 24 hours |
 
