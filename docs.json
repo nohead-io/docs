@@ -274,6 +274,13 @@
                   "GET /v1/me",
                   "GET /v1/feature-flags"
                 ]
+              },
+              {
+                "group": "Projects",
+                "icon": "folder",
+                "pages": [
+                  "GET /v1/projects"
+                ]
               }
             ]
           }
