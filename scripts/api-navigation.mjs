@@ -23,6 +23,7 @@ export const ICONS = {
   deliveries: "send",
   audit: "history",
   system: "activity",
+  projects: "folder",
 }
 
 const METHODS = ["get", "put", "post", "patch", "delete"]
