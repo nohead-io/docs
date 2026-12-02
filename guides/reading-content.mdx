@@ -102,6 +102,8 @@ curl "https://api.nohead.io/v1/collections/blog-posts/records?expand=author.port
 
 A dotted key goes no deeper than that, and counts the relation it goes through toward the five: `author.portrait,cover_image` counts three. Each level follows the same rules, so the key needs `records:read` for the author and `assets:read` for the portrait, and a published-only key gets `null` for an unpublished author, with nothing under it. Drafts take dotted keys too, for previews.
 
+A list embeds what its first 100 values point at, and one response embeds at most 1,000 records and assets, counting nested ones each time they show: a page of 100 posts with 10 tags each is 1,000. Past that the request is refused (`400`), so ask for fewer records with `limit`, or expand fewer fields.
+
 ## Count
 
 `GET /v1/collections/{collection_id}/records/count` answers how many records match, with the same filters as the list, without fetching them:
