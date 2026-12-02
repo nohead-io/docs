@@ -6,7 +6,7 @@ description: See who changed a record, when, through what and why, compare any t
 
 Every change to a record is a revision. Revisions are numbered per record from 1, numbers are never reused, and the current one is the record's `revision` (and its `ETag`). Changes add revisions and never edit old ones: only redaction, the plan's retention and purges of deleted data remove anything from history.
 
-In the web app, open a record's **History** tab. Through the API, reading history needs `records:read`, and reverting `records:write` (and `records:read` to preview a revert).
+In the web app, open a record's **History** tab. Through the API, reading history needs `records:read`; reverting, and starting a draft from an earlier revision, need `records:write` as well.
 
 ## What a revision records
 

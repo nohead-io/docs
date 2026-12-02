@@ -114,7 +114,7 @@ Apps that can't sign in this way connect with an API key, as above.
 | `unschedule_record` | Cancel a record's schedule | `records:write` |
 | `list_revisions` | A record's history | `records:read` |
 | `diff_record` | What changed between two revisions | `records:read` |
-| `revert_record` | Make an earlier revision current again (with `dry_run`) | `records:write` |
+| `revert_record` | Make an earlier revision current again (with `dry_run`) | `records:write`, `records:read` |
 | `restore_record` | Bring back a deleted record | `records:write` |
 | `list_assets` | The project's images and files, with search and filters | `assets:read` |
 | `get_asset` | One asset, with its URLs | `assets:read` |
