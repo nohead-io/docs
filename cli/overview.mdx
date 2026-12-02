@@ -27,7 +27,7 @@ nohead login    # opens the browser to approve: choose the projects and what the
 nohead whoami   # the credentials in use, the project in use and where it came from
 ```
 
-`nohead login` opens Nohead's approval page in your browser, as an app [connecting to the MCP server](/guides/mcp#connect-by-signing-in) does. Choose the projects the CLI may work in, or **All my projects (current and future)**, its **Access**, and whether it may change collections and fields, which `schema push` needs and which starts ticked. Allow it only if your own terminal just started it. The CLI then works as you, within your role in those projects, and its sign-in renews itself.
+`nohead login` opens Nohead's approval page in your browser, as an app [connecting to the MCP server](/guides/mcp#connect-by-signing-in) does. Choose the projects the CLI may work in, or **All my projects (current and future)**, whether it may change records and assets, and whether it may change collections and fields, which `schema push` needs; both start ticked. Allow it only if your own terminal just started it. The CLI then works as you, within your role in those projects, and its sign-in renews itself.
 
 Where no browser opens, as over SSH, the CLI prints a link to open on any device, and the page shows a code to paste into the terminal. With no terminal either, as for a coding agent, `nohead login` prints the link and exits: open it, choose **Allow**, and finish with `nohead login --code <the code it shows>` within a minute.
 
