@@ -76,7 +76,7 @@ curl "https://api.nohead.io/v1/collections/blog-posts/records?expand=author,cove
   -H "Authorization: Bearer $NOHEAD_API_KEY"
 ```
 
-Each record then has an `expanded` object keyed by field key. A related record or asset that no longer exists is `null` for a single-value field and left out of the list for a multiple one. With a published-only key, related unpublished records are left out too. To get rich text as HTML or Markdown, with its images, pass `rich_text` ([Read HTML or Markdown](/guides/content-modelling#read-html-or-markdown)).
+Each record then has an `expanded` object keyed by field key. A related record or asset that no longer exists is `null` for a single-value field and left out of the list for a multiple one. With a published-only key, related unpublished records are left out too. To get rich text as HTML, Markdown or plain text, pass `rich_text` ([Read HTML, Markdown or plain text](/guides/content-modelling#read-html-markdown-or-plain-text)).
 
 A dotted key reaches one relation further, such as an author's portrait with each post. `author.portrait` embeds the author, and the portrait under the author's own `expanded`:
 
