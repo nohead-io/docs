@@ -146,7 +146,7 @@ Each request's body is one JSON event:
 
 The record above is shortened; events carry the whole record.
 
-- `actor` is who made the change (a user, an API key, or the system), and `via` the client it came through (`ui`, `api`, `cli`, `sdk`, `mcp`, `system` or `scheduler`). An integration that writes back can skip changes made with its own API key.
+- `actor` is who made the change (a user, an API key, or the system), and `via` the client it came through (`ui`, `api`, `cli`, `sdk`, `mcp`, `raycast`, `system` or `scheduler`). An integration that writes back can skip changes made with its own API key.
 - Record events carry the record as the change left it, with the `revision` it made and the revision's ID. Events without a revision (`record.scheduled`, `record.unscheduled`, `record.schedule_failed`, `record.redacted`) carry the record as it is now. Once a record is purged, every event about it has `record: null`.
 - Draft events carry the draft as it is now (`null` once merged or discarded), collection and field events the collection and the schema change, and asset events the asset (only its `id` once it is purged, as in `asset.purged`).
 

@@ -14,7 +14,7 @@ Each revision has:
 
 - `operation`: `create`, `update`, `publish`, `unpublish`, `delete`, `restore`, `revert`, `migrate` or `merge`
 - `actor`: the person or API key that made the change (`type` is `user`, `api_key` or `system`), with its name
-- `via`: the client it came through: `ui`, `api`, `cli`, `sdk`, `mcp`, `system` or `scheduler`
+- `via`: the client it came through: `ui`, `api`, `cli`, `sdk`, `mcp`, `raycast`, `system` or `scheduler`
 - `note`: the change note, if one was sent
 - `changed_fields`: the keys of the fields (and `published_at` or `deleted_at`) it changed
 - `draft`: for a `merge`, the draft it merged, with who started it and who edited it
