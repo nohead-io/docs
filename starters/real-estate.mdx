@@ -27,10 +27,10 @@ The website of Sash & Brick, an invented estate agency selling and letting homes
 
 - **The content model as code**: listings, neighbourhoods and agents, and the questions visitors send, in [`nohead.schema.yaml`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/nohead.schema.yaml). See [Schema as code](/guides/schema-as-code).
 - **One module that reads the content** for every page, with the SDK: [`server/utils/reads.ts`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/server/utils/reads.ts). A home's page gets the listing, its photos, its neighbourhood, its agent and the agent's photo in one request. See [Reading content](/guides/reading-content#embed-related-records-and-assets).
-- **Search and filters** with Vue InstantSearch, by type, neighbourhood, bedrooms, price and floor area, each choice showing how many homes it leaves, in [`app/components/ListingSearch.vue`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/app/components/ListingSearch.vue). See [Public search](/guides/public-search).
+- **Search and filters** with Vue InstantSearch, by type, neighbourhood, bedrooms, price and floor area, the types and neighbourhoods showing how many homes each leaves, in [`app/components/ListingSearch.vue`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/app/components/ListingSearch.vue). See [Public search](/guides/public-search).
 - **A map that filters the list**: a home's position is two decimal fields, `lat` and `lng`, and the search turns the map's view into a range on each, in the same component.
 - **Questions saved as unpublished records**, with a key that can only write and never leaves the server, in [`server/api/inquiries.post.ts`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/server/api/inquiries.post.ts). See [Writing content](/guides/writing-content).
-- **Pages pre-rendered and rebuilt on publish**, by a webhook that calls a Workers Builds deploy hook. See [Webhooks](/guides/webhooks).
+- **Pages pre-rendered** when the site is built, in [`nuxt.config.ts`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/nuxt.config.ts), and rebuilt on publish by a webhook that calls a Workers Builds deploy hook. See [Webhooks](/guides/webhooks).
 - **Photos resized by the image CDN** with Nuxt Image, through [`app/providers/nohead.ts`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/app/providers/nohead.ts). See [Images](/guides/images).
 
 ## Set it up
