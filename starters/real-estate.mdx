@@ -1,0 +1,38 @@
+---
+title: Real estate starter
+sidebarTitle: Real estate
+icon: house
+description: An estate agency's website built with Nuxt on Cloudflare Workers, with search, filters and a map, pages built ahead, and a question form for each home.
+---
+
+<Frame>
+  ![A home's page in the real estate starter: “Penthouse on Greenwich Peninsula” at £4,200 a month, with towers around a dock and two rooms in a photo gallery, its facts, its description and its agent, beside a map of the peninsula with its price on it](/images/starters/real-estate.webp)
+</Frame>
+
+The website of Sash & Brick, an invented estate agency selling and letting homes in six London neighbourhoods: the homes, the neighbourhoods they're in and the agents who sell them. Its pages are pre-rendered when the site is built and rebuilt when content is published.
+
+<Columns cols={3}>
+  <Card title="See the demo" icon="globe" href="https://starter-real-estate.nohead.io">
+    Sash & Brick, live.
+  </Card>
+  <Card title="Repository" icon="code" href="https://github.com/nohead-io/starter-real-estate-nuxt">
+    The code on GitHub, under the MIT license.
+  </Card>
+  <Card title="Deploy to Cloudflare" icon="cloud" href="https://deploy.workers.cloudflare.com/?url=https://github.com/nohead-io/starter-real-estate-nuxt">
+    A copy of the repository, built on Cloudflare Workers.
+  </Card>
+</Columns>
+
+## What it shows
+
+- **The content model as code**: listings, neighbourhoods and agents, and the questions visitors send, in [`nohead.schema.yaml`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/nohead.schema.yaml). See [Schema as code](/guides/schema-as-code).
+- **One module that reads the content** for every page, with the SDK: [`server/utils/reads.ts`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/server/utils/reads.ts). A home's page gets the listing, its photos, its neighbourhood, its agent and the agent's photo in one request. See [Reading content](/guides/reading-content#embed-related-records-and-assets).
+- **Search and filters** with Vue InstantSearch, by type, neighbourhood, bedrooms, price and floor area, the types and neighbourhoods showing how many homes each leaves, in [`app/components/ListingSearch.vue`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/app/components/ListingSearch.vue). See [Public search](/guides/public-search).
+- **A map that filters the list**: a home's position is two decimal fields, `lat` and `lng`, and the search turns the map's view into a range on each, in the same component.
+- **Questions saved as unpublished records**, with a key that can only write and never leaves the server, in [`server/api/inquiries.post.ts`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/server/api/inquiries.post.ts). See [Writing content](/guides/writing-content).
+- **Pages pre-rendered** when the site is built, in [`nuxt.config.ts`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/nuxt.config.ts), and rebuilt on publish by a webhook that calls a Workers Builds deploy hook. See [Webhooks](/guides/webhooks).
+- **Photos resized by the image CDN** with Nuxt Image, through [`app/providers/nohead.ts`](https://github.com/nohead-io/starter-real-estate-nuxt/blob/main/app/providers/nohead.ts). See [Images](/guides/images).
+
+## Set it up
+
+The repository's README sets it up: the [API keys and search token](https://github.com/nohead-io/starter-real-estate-nuxt#keys) it needs, [the content model](https://github.com/nohead-io/starter-real-estate-nuxt#the-content-model), [the demo content](https://github.com/nohead-io/starter-real-estate-nuxt#the-demo-content), [deploying to Cloudflare Workers](https://github.com/nohead-io/starter-real-estate-nuxt#deploying-to-cloudflare-workers) and the [webhook that rebuilds the site](https://github.com/nohead-io/starter-real-estate-nuxt#rebuilding-when-content-is-published). It also covers [passing questions on](https://github.com/nohead-io/starter-real-estate-nuxt#passing-questions-on).

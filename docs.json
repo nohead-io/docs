@@ -43,7 +43,8 @@
             "pages": [
               "starters",
               "starters/portfolio",
-              "starters/job-board"
+              "starters/job-board",
+              "starters/real-estate"
             ]
           },
           {
