@@ -8,7 +8,7 @@ Every endpoint in this reference is generated from the API's OpenAPI 3.1 contrac
 
 ## Authentication
 
-Requests go to `https://api.nohead.io`. Send `Authorization: Bearer <token>`. Servers, CI and agents use a project API key (`nohead_sk_...`, or `nohead_pk_...` for a published-only key; created in the web app under **API keys**) with scopes such as `records:read` ([API keys](/guides/api-keys)). Organizations, projects, members, billing, API keys and [search tokens](/guides/public-search#create-a-token) are managed in the web app, signed in, so this reference leaves them out: it covers everything an API key can call.
+Requests go to `https://api.nohead.io`. Send `Authorization: Bearer <token>`. Servers, CI and agents use a project API key (`nohead_sk_...`, or `nohead_pk_...` for a published-only key; created in the web app under **API keys**) with scopes such as `records:read` ([API keys](/guides/api-keys)). An app a person connects, signing them in with OAuth, sends its access token instead: it acts as them in the projects they chose, lists those projects and their organizations, and names the one a request works in with a `Nohead-Project` header (`prj_...`), where collections resolve by slug as with a key. Organizations, projects, members, billing, API keys and [search tokens](/guides/public-search#create-a-token) are otherwise managed in the web app, signed in, so this reference leaves them out: it covers everything an API key or a connected app can call.
 
 ## IDs
 
