@@ -281,6 +281,13 @@
                 "pages": [
                   "GET /v1/projects"
                 ]
+              },
+              {
+                "group": "Organizations",
+                "icon": "building-2",
+                "pages": [
+                  "GET /v1/organizations"
+                ]
               }
             ]
           }
