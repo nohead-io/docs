@@ -24,6 +24,7 @@ export const ICONS = {
   audit: "history",
   system: "activity",
   projects: "folder",
+  organizations: "building-2",
 }
 
 const METHODS = ["get", "put", "post", "patch", "delete"]
