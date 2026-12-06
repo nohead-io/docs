@@ -6036,7 +6036,24 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { Nohead } from \"@nohead/sdk\"\n\nconst nohead = new Nohead({ apiKey: accessToken })\n\nfor await (const project of nohead.projects.list({\n  organization_id: \"org_01J9ZQ3F8X\",\n})) {\n  console.log(project)\n}\n"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "from nohead import Nohead\n\nnohead = Nohead(api_key=access_token)\n\nfor project in nohead.projects.list(organization_id=\"org_01J9ZQ3F8X\"):\n    print(project)\n"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require \"nohead\"\n\nnohead = Nohead::Client.new(api_key: access_token)\n\nnohead.projects.list(organization_id: \"org_01J9ZQ3F8X\").each do |project|\n  puts project\nend\n"
+          }
+        ]
       }
     },
     "/v1/organizations": {
@@ -6086,7 +6103,24 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { Nohead } from \"@nohead/sdk\"\n\nconst nohead = new Nohead({ apiKey: accessToken })\n\nfor await (const organization of nohead.organizations.list()) {\n  console.log(organization)\n}\n"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "from nohead import Nohead\n\nnohead = Nohead(api_key=access_token)\n\nfor organization in nohead.organizations.list():\n    print(organization)\n"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require \"nohead\"\n\nnohead = Nohead::Client.new(api_key: access_token)\n\nnohead.organizations.list.each do |organization|\n  puts organization\nend\n"
+          }
+        ]
       }
     }
   },
