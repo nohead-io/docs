@@ -1,0 +1,15 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Nohead",
+  "description": "The data layer for your apps, agents and website. Model your data once and get a REST API, typed SDKs (TypeScript, Python, Ruby), a CLI, an MCP server, search, images, history and an editor for your team.",
+  "excludeFolders": ["scripts", "sdk-samples", "icons", "images", "logo"],
+  "excludeFiles": ["README.md"],
+  "rules": [
+    "The API is at https://api.nohead.io/v1. Every request sends a project API key as `Authorization: Bearer <key>`; the SDKs read it from `NOHEAD_API_KEY`.",
+    "Call the API from servers and site builds, not browser code: it refuses browser requests. For search in the browser, use a search token (public search).",
+    "A published-only key (`nohead_pk_`) reads only published records. Writing, or reading drafts, needs a key with published-only off (`nohead_sk_`) and the right scopes. Keep those keys on servers.",
+    "Record values go in `data`, keyed by field key. New records start unpublished: publish them, or send `\"publish\": true` when creating.",
+    "To avoid overwriting someone else's edit, send the record's revision back as `If-Match`; if the record changed since, nothing is written and the API answers `412`.",
+    "Keep the schema in your repository: `nohead schema pull` writes it, `nohead schema push --yes` applies it (without `--yes`, push only shows the plan)."
+  ]
+}
