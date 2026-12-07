@@ -9,7 +9,7 @@
     "Call the API from servers and site builds, not browser code: it refuses browser requests. For search in the browser, use a search token (public search).",
     "A published-only key (`nohead_pk_`) reads only published records. Writing, or reading drafts, needs a key with published-only off (`nohead_sk_`) and the right scopes. Keep those keys on servers.",
     "Record values go in `data`, keyed by field key. New records start unpublished: publish them, or send `\"publish\": true` when creating.",
-    "To avoid overwriting someone else's edit, send the record's revision back as `If-Match`; if the record changed since, nothing is written and the API answers `412`.",
+    "To avoid overwriting someone else's edit, send the record's revision as `If-Match` (`ifMatch` in the TypeScript SDK, `if_match` in Python and Ruby); if the record changed since, nothing is written and the API answers `412`.",
     "Keep the schema in your repository: `nohead schema pull` writes it, `nohead schema push --yes` applies it (without `--yes`, push only shows the plan)."
   ]
 }
