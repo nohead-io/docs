@@ -35,7 +35,8 @@
             "pages": [
               "index",
               "quickstart",
-              "guides/api-keys"
+              "guides/api-keys",
+              "guides/errors-and-retries"
             ]
           },
           {
@@ -49,24 +50,20 @@
           {
             "group": "Content",
             "pages": [
-              "guides/reading-content",
               "guides/writing-content",
               "guides/publishing",
-              "guides/history"
+              "guides/history",
+              "guides/assets"
             ]
           },
           {
-            "group": "Assets",
+            "group": "Delivery",
             "pages": [
-              "guides/assets",
-              "guides/images"
-            ]
-          },
-          {
-            "group": "Search",
-            "pages": [
+              "guides/reading-content",
+              "guides/images",
               "guides/api-search",
-              "guides/public-search"
+              "guides/public-search",
+              "guides/webhooks"
             ]
           },
           {
@@ -76,13 +73,6 @@
               "guides/coding-agents",
               "guides/mcp",
               "guides/raycast"
-            ]
-          },
-          {
-            "group": "Build",
-            "pages": [
-              "guides/webhooks",
-              "guides/errors-and-retries"
             ]
           },
           {
