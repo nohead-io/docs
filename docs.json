@@ -35,25 +35,17 @@
             "pages": [
               "index",
               "quickstart",
-              "guides/api-keys"
-            ]
-          },
-          {
-            "group": "Starters",
-            "pages": [
-              "starters",
-              "starters/portfolio",
-              "starters/job-board",
-              "starters/real-estate"
-            ]
-          },
-          {
-            "group": "Agents",
-            "pages": [
-              "guides/agents",
-              "guides/coding-agents",
-              "guides/mcp",
-              "guides/raycast"
+              "guides/api-keys",
+              {
+                "group": "Starters",
+                "icon": "layout-template",
+                "pages": [
+                  "starters",
+                  "starters/portfolio",
+                  "starters/job-board",
+                  "starters/real-estate"
+                ]
+              }
             ]
           },
           {
@@ -85,6 +77,15 @@
             "pages": [
               "guides/api-search",
               "guides/public-search"
+            ]
+          },
+          {
+            "group": "Agents",
+            "pages": [
+              "guides/agents",
+              "guides/coding-agents",
+              "guides/mcp",
+              "guides/raycast"
             ]
           },
           {
