@@ -35,16 +35,35 @@
             "pages": [
               "index",
               "quickstart",
-              "guides/api-keys"
+              "guides/api-keys",
+              "guides/errors-and-retries"
             ]
           },
           {
-            "group": "Starters",
+            "group": "Schema",
             "pages": [
-              "starters",
-              "starters/portfolio",
-              "starters/job-board",
-              "starters/real-estate"
+              "guides/content-modelling",
+              "guides/field-migrations",
+              "guides/schema-as-code"
+            ]
+          },
+          {
+            "group": "Content",
+            "pages": [
+              "guides/writing-content",
+              "guides/publishing",
+              "guides/history",
+              "guides/assets"
+            ]
+          },
+          {
+            "group": "Delivery",
+            "pages": [
+              "guides/reading-content",
+              "guides/images",
+              "guides/api-search",
+              "guides/public-search",
+              "guides/webhooks"
             ]
           },
           {
@@ -57,49 +76,10 @@
             ]
           },
           {
-            "group": "Model",
-            "pages": [
-              "guides/content-modelling",
-              "guides/field-migrations",
-              "guides/schema-as-code"
-            ]
-          },
-          {
-            "group": "Content",
-            "pages": [
-              "guides/reading-content",
-              "guides/writing-content",
-              "guides/publishing",
-              "guides/history"
-            ]
-          },
-          {
-            "group": "Assets",
-            "pages": [
-              "guides/assets",
-              "guides/images"
-            ]
-          },
-          {
-            "group": "Search",
-            "pages": [
-              "guides/api-search",
-              "guides/public-search"
-            ]
-          },
-          {
-            "group": "Integrate",
-            "pages": [
-              "guides/webhooks",
-              "guides/errors-and-retries"
-            ]
-          },
-          {
             "group": "Organization",
             "pages": [
               "guides/members-and-roles",
-              "guides/plans-and-usage",
-              "guides/api-requests"
+              "guides/plans-and-usage"
             ]
           }
         ]
@@ -297,11 +277,11 @@
       },
       {
         "tab": "SDKs",
-        "groups": [
+        "pages": [
+          "sdks/overview",
           {
-            "group": "SDKs",
+            "group": "Languages",
             "pages": [
-              "sdks/overview",
               "sdks/typescript",
               "sdks/python",
               "sdks/ruby"
@@ -335,6 +315,20 @@
               "cli/commands/webhooks",
               "cli/commands/audit",
               "cli/commands/export-import"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Starters",
+        "pages": [
+          "starters",
+          {
+            "group": "Sites",
+            "pages": [
+              "starters/portfolio",
+              "starters/job-board",
+              "starters/real-estate"
             ]
           }
         ]
@@ -378,6 +372,10 @@
     {
       "source": "/sdks/astro",
       "destination": "/adapters/astro"
+    },
+    {
+      "source": "/guides/api-requests",
+      "destination": "/guides/plans-and-usage"
     }
   ]
 }
