@@ -57,7 +57,7 @@
             ]
           },
           {
-            "group": "Model",
+            "group": "Schema",
             "pages": [
               "guides/content-modelling",
               "guides/field-migrations",
@@ -88,7 +88,7 @@
             ]
           },
           {
-            "group": "Integrate",
+            "group": "Build",
             "pages": [
               "guides/webhooks",
               "guides/errors-and-retries"
@@ -98,8 +98,7 @@
             "group": "Organization",
             "pages": [
               "guides/members-and-roles",
-              "guides/plans-and-usage",
-              "guides/api-requests"
+              "guides/plans-and-usage"
             ]
           }
         ]
@@ -378,6 +377,10 @@
     {
       "source": "/sdks/astro",
       "destination": "/adapters/astro"
+    },
+    {
+      "source": "/guides/api-requests",
+      "destination": "/guides/plans-and-usage"
     }
   ]
 }

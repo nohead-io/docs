@@ -1,7 +1,7 @@
 ---
 title: Plans and usage
 icon: gauge
-description: See what your organization uses, what happens at a plan's limits, upgrade or cancel, and delete organizations, projects and your account.
+description: See what your organization uses, what counts as an API request, what happens at a plan's limits, upgrade or cancel, and delete organizations, projects and your account.
 ---
 
 The plan belongs to the organization: its limits cover all of its projects and members, except collections, which each project counts on its own. A new organization starts on Free. The [pricing page](https://nohead.io/pricing) lists each plan's limits and prices.
@@ -15,7 +15,7 @@ The organization's **Usage** page shows its plan and what it has used, for admin
 
 Collections are limited in each project, not shown here: **New collection** says when a project is at its plan's limit.
 
-API requests and everything under **Also metered** are the month's so far; the other limits count what the organization has now. Deleted records don't count toward **Records**, while a project scheduled for deletion keeps its files in **Storage** until it is purged. **Storage** also counts uploads in progress and failed ones, until they're removed a day after they started. [API requests](/guides/api-requests) has what counts as one.
+API requests and everything under **Also metered** are the month's so far; the other limits count what the organization has now. Deleted records don't count toward **Records**, while a project scheduled for deletion keeps its files in **Storage** until it is purged. **Storage** also counts uploads in progress and failed ones, until they're removed a day after they started. [What counts](#what-counts) as an API request is below.
 
 ## What happens at a limit
 
@@ -35,7 +35,7 @@ Projects, collections per project, records, members and webhooks are hard limits
 - **Members** counts pending invitations, so inviting someone needs room too.
 - **Restoring** a deleted record or project needs room for what comes back.
 - **Uploads** larger than the plan allows are refused when they start, with `byte_size` as the `field` ([Assets](/guides/assets#upload)).
-- **API requests** on Free are refused with `429` until the first of the next month: see [API requests](/guides/api-requests#when-the-months-requests-are-used).
+- **API requests** on Free are refused with `429` until the first of the next month: see [When the monthly requests run out](#when-the-monthly-requests-run-out).
 
 In the web app, a form that would add one more says so instead, such as **Collection limit reached**, with **See usage**, and **Upgrade plan** for owners. On Free, when the month's API requests are used up, every page tells admins and owners, with the date they work again.
 
@@ -45,7 +45,75 @@ On paid plans, storage and API requests are soft limits. Past them, nothing is r
 
 ### Emails
 
-The organization's owners get an email when its API requests near or reach the month's limit, at most once a month each: see [Emails to owners](/guides/api-requests#emails-to-owners). Other limits send no email: the API's answer and the **Usage** page say when one is reached.
+Only API requests send owners an email, as they near or reach the month's limit ([Emails to owners](#emails-to-owners)). For other limits, the API's answer and the **Usage** page say when one is reached.
+
+## API requests
+
+Every plan includes a number of API requests a month, shared by all of the organization's projects. The **Usage** page shows how many it has used this month.
+
+### What counts
+
+An API request is any request made with one of the organization's API keys: from your sites and apps, scripts, the CLI, the [SDKs](/sdks/overview), and AI agents through the [MCP server](/guides/mcp). Each counts once, whatever it returns, unless it was [rate limited](/guides/errors-and-retries#rate-limits) or refused because the month's requests were used.
+
+These don't count:
+
+- Working in the web app: editing, publishing, uploading, managing the team.
+- Loading an asset's file through its `image_url`, `file_url` or `media_url`, including resized [images](/guides/images).
+- [Public search](/guides/public-search), which runs with a search token instead of an API key.
+
+The month is the calendar month in UTC. On the first, the count starts again from zero.
+
+### When the monthly requests run out
+
+#### On Free
+
+Requests made with the organization's API keys are refused until the first of the next month. The API answers `429 rate_limited`, with a `plan_limit` detail and `Retry-After` set to the seconds until then:
+
+```json
+{
+  "error": {
+    "type": "rate_limited",
+    "message": "Your Free plan allows 100,000 API requests a month; upgrade, or wait until next month",
+    "request_id": "req_01J9ZQ3F8X5W2K7M4N6P0R1S2T",
+    "details": [
+      {
+        "field": "api_requests",
+        "code": "plan_limit",
+        "message": "100,000 of 100,000 used this month",
+        "usage": 100000,
+        "limit": 100000
+      }
+    ]
+  }
+}
+```
+
+<Note>
+The SDKs don't wait that long: they raise (or throw) `RateLimitError` at once, as for any `Retry-After` over 60 seconds.
+</Note>
+
+Upgrading lifts it straight away. Nothing is deleted, and the web app, images and public search keep working.
+
+#### On paid plans
+
+Nothing is refused. Responses carry a `Nohead-Usage-Warning` header with the month's usage and the plan's limit, `api_requests=2000312/2000000`, until the month ends.
+
+Going over now and then, for a launch, a traffic spike or a big import, is fine. If it happens most months, upgrade the plan, or on Business [get in touch](mailto:hello@nohead.io) for limits that fit your traffic.
+
+#### Emails to owners
+
+The organization's owners get an email on Free when 80% of the month's requests are used and when they all are, and on paid plans when the plan's included requests are used. Each goes out at most once a month.
+
+### Making the most of your API requests
+
+Most sites need far fewer requests than they make. In rough order of impact:
+
+- **Fetch content when your site builds, or cache it.** A page that calls the API on every view makes a request for every visitor. Fetch at build time, or cache responses on your server or CDN, and refresh them when content changes.
+- **Refresh on webhooks, not on a timer.** A [webhook](/guides/webhooks) tells you when a record is published or changed, so you fetch only then. Polling every minute is over 40,000 requests a month for each thing you poll, changed or not.
+- **Keep API calls out of apps people run.** With a published-only key in a mobile app, every user's requests count. Fetch through your server and cache instead. For search as you type, use [public search](/guides/public-search), which doesn't count.
+- **Get more from each request.** List up to 100 records a page (`limit=100`) instead of fetching them one by one, and embed related records and assets with `expand` instead of fetching them separately.
+- **Change many records at once.** **Change many records** (`POST /v1/collections/{collection_id}/record-batches`) publishes, updates or deletes up to 100 records in one request.
+- **Watch for loops.** A script or agent that retries without stopping can use a month's requests in hours. The **Usage** page shows the month so far, and `RateLimit-Remaining` on every response shows the current minute's.
 
 ## Upgrade
 
