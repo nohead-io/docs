@@ -35,17 +35,7 @@
             "pages": [
               "index",
               "quickstart",
-              "guides/api-keys",
-              {
-                "group": "Starters",
-                "icon": "layout-template",
-                "pages": [
-                  "starters",
-                  "starters/portfolio",
-                  "starters/job-board",
-                  "starters/real-estate"
-                ]
-              }
+              "guides/api-keys"
             ]
           },
           {
@@ -335,6 +325,20 @@
               "cli/commands/webhooks",
               "cli/commands/audit",
               "cli/commands/export-import"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Starters",
+        "groups": [
+          {
+            "group": "Starters",
+            "pages": [
+              "starters",
+              "starters/portfolio",
+              "starters/job-board",
+              "starters/real-estate"
             ]
           }
         ]
