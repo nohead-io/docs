@@ -96,9 +96,7 @@ Upgrading lifts it straight away. Nothing is deleted, and the web app, images an
 
 #### On paid plans
 
-Nothing is refused. Responses carry a `Nohead-Usage-Warning` header with the month's usage and the plan's limit, `api_requests=2000312/2000000`, until the month ends.
-
-Going over now and then, for a launch, a traffic spike or a big import, is fine. If it happens most months, upgrade the plan, or on Business [get in touch](mailto:hello@nohead.io) for limits that fit your traffic.
+Nothing is refused: responses carry `Nohead-Usage-Warning: api_requests=2000312/2000000` until the month ends ([Soft limits](#soft-limits)). Going over for a launch, a traffic spike or a big import is fine. If it happens most months, upgrade the plan, or on Business [get in touch](mailto:hello@nohead.io) for limits that fit your traffic.
 
 #### Emails to owners
 
