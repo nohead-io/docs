@@ -321,16 +321,11 @@
       },
       {
         "tab": "Starters",
-        "groups": [
-          {
-            "group": "Starters",
-            "pages": [
-              "starters",
-              "starters/portfolio",
-              "starters/job-board",
-              "starters/real-estate"
-            ]
-          }
+        "pages": [
+          "starters",
+          "starters/portfolio",
+          "starters/job-board",
+          "starters/real-estate"
         ]
       }
     ]
