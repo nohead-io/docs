@@ -277,11 +277,11 @@
       },
       {
         "tab": "SDKs",
-        "groups": [
+        "pages": [
+          "sdks/overview",
           {
-            "group": "SDKs",
+            "group": "Languages",
             "pages": [
-              "sdks/overview",
               "sdks/typescript",
               "sdks/python",
               "sdks/ruby"
@@ -323,9 +323,14 @@
         "tab": "Starters",
         "pages": [
           "starters",
-          "starters/portfolio",
-          "starters/job-board",
-          "starters/real-estate"
+          {
+            "group": "Sites",
+            "pages": [
+              "starters/portfolio",
+              "starters/job-board",
+              "starters/real-estate"
+            ]
+          }
         ]
       }
     ]
