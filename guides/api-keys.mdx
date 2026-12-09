@@ -14,6 +14,8 @@ On the project's **API keys** page, choose **New API key**, give it a name and c
 The key is shown only once. If you lose it, create a new one and revoke the old one.
 </Warning>
 
+With 1Password's browser extension installed, **Save in 1Password** saves the key there as an API Credential.
+
 Signing in the [CLI](/cli/overview#sign-in) with `nohead login` makes a connection, as connecting an app does, not a key. CLIs before 0.13 signed in with a key per machine, which no longer works: update the CLI and sign in again.
 
 Connecting an app such as Claude to the [MCP server](/guides/mcp#connect-by-signing-in) by signing in makes a connection, not a key: it is yours, listed and revoked under **Connected apps** on your **Account** page.
