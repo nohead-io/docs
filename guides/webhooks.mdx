@@ -8,7 +8,7 @@ A webhook sends a signed `POST` to your URL whenever something you subscribed to
 
 ## Create a webhook
 
-In the web app, open your project's **Webhooks** page and choose **New webhook**. Enter the **URL** and an optional **Description**. Turn on **Published content only** to send only changes to published content (see [below](#published-content-only)). Then choose the events to send: turn on **All events**, or tick a whole group (such as all records, `record.*`) or single event types. Choose **Create webhook**, then copy the **Signing secret**. It is shown only once.
+In the web app, open your project's **Webhooks** page and choose **New webhook**. Enter the **URL** and an optional **Description**. Turn on **Published content only** to send only changes to published content (see [below](#published-content-only)). Then choose the events to send: turn on **All events**, or tick a whole group (such as all records, `record.*`) or single event types. Choose **Create webhook**, then copy the **Signing secret**. It is shown only once. With 1Password's browser extension installed, **Save in 1Password** saves it there.
 
 Through the API, create one with an API key that has the `webhooks:write` scope. The response holds the `secret`, and it is the only one that does:
 
