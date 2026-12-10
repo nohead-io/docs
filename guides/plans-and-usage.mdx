@@ -11,7 +11,7 @@ The plan belongs to the organization: its limits cover all of its projects and m
 The organization's **Usage** page shows its plan and what it has used, for admins and owners. The month is the calendar month in UTC.
 
 - The plan's limits come first: **Records**, **API requests**, **Storage**, **Projects**, **Members** and **Webhooks**, each as how much of the limit is used, or as unlimited. A limit that is reached, or passed, shows in red.
-- **Also metered** lists the month's **API search requests**, **Uploads**, **Downloads**, **Webhook deliveries** and **Record revisions**. They have no limit.
+- **Also metered** lists the month's **API search requests**, **Uploads**, **Webhook deliveries** and **Record revisions**. They have no limit.
 
 Collections are limited in each project, not shown here: **New collection** says when a project is at its plan's limit.
 
@@ -23,7 +23,7 @@ Plans limit:
 
 - the number of projects, collections in each project, records, members and webhooks
 - storage, and the size of each uploaded file
-- API requests a month, and API requests a minute for each key ([Rate limits](/guides/errors-and-retries#rate-limits))
+- API requests a month, and API requests a minute for each key or connected app ([Rate limits](/guides/errors-and-retries#rate-limits))
 - how long record history and the activity log are kept ([How long history is kept](/guides/history#how-long-history-is-kept))
 
 Most limits are **hard**: a change that would go over is refused. Some are **soft** on paid plans: nothing is refused, and the API warns.
@@ -53,7 +53,7 @@ Every plan includes a number of API requests a month, shared by all of the organ
 
 ### What counts
 
-An API request is any request made with one of the organization's API keys: from your sites and apps, scripts, the CLI, the [SDKs](/sdks/overview), and AI agents through the [MCP server](/guides/mcp). Each counts once, whatever it returns, unless it was [rate limited](/guides/errors-and-retries#rate-limits) or refused because the month's requests were used.
+An API request is any request made with one of the organization's API keys, or by an app someone connected to its projects (the CLI after `nohead login`, an AI assistant, Raycast): from your sites and apps, scripts, the CLI, the [SDKs](/sdks/overview), and AI agents through the [MCP server](/guides/mcp). Each counts once, whatever it returns, unless it was [rate limited](/guides/errors-and-retries#rate-limits) or refused because the month's requests were used.
 
 These don't count:
 
@@ -67,7 +67,7 @@ The month is the calendar month in UTC. On the first, the count starts again fro
 
 #### On Free
 
-Requests made with the organization's API keys are refused until the first of the next month. The API answers `429 rate_limited`, with a `plan_limit` detail and `Retry-After` set to the seconds until then:
+Requests made with the organization's API keys, and by apps connected to its projects, are refused until the first of the next month. The API answers `429 rate_limited`, with a `plan_limit` detail and `Retry-After` set to the seconds until then:
 
 ```json
 {

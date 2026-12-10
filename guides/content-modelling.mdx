@@ -207,6 +207,8 @@ Every collection is indexed for full-text search. Members search in the web app,
 | `sortable` | `true` or `false`: searches can sort on it (one value only) | Not available | Not available |
 | `returned` | `true` (the default) or `false`: public search hits return the field | `true` (the related records' IDs), `false`, or the related fields to return with each | `true` (its default parts), `false`, or the parts to return |
 
+Not every type takes every setting. Boolean and date fields can't be `searchable`, rich text and JSON fields can't be `filterable`, and only single-value text, integer, decimal, boolean, date and enum fields can be `sortable`. The API refuses the others.
+
 ```json
 "configuration": {
   "target_collection_id": "col_…",
