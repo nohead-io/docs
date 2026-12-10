@@ -79,6 +79,7 @@ A connection acts as you:
 - In its projects, it does what your role there allows now, within the access you chose. It never manages members, API keys, webhooks or billing. Leaving an organization ends its access to that organization's projects.
 - Its changes are yours in history, made through the MCP server.
 - Its requests count against your own rate limit, apart from the web app's, and as API requests on the project's plan.
+- Tools that work in a project take its ID as `project_id`, which `list_projects` lists. With only one project, leave it out.
 - Each approval is a connection of its own, so the same app on another device keeps working when you revoke one.
 - It ends when you revoke it, when it goes unused for 90 days, or when you delete your account.
 
@@ -90,6 +91,7 @@ Apps that can't sign in this way connect with an API key, as above.
 
 | Tool | What it does | Scope |
 |---|---|---|
+| `list_projects` | The projects a sign-in can reach: ID, name, slug and organization. An API key has one project | None |
 | `list_collections` | The project's collections: ID, name, slug, description, `public_search` and `schema_version` | `schema:read` |
 | `get_schema` | A collection's fields, types and validation | `schema:read` |
 | `search` | Full-text search across the project | `search:read` |
@@ -153,7 +155,7 @@ Before deleting an asset, an agent with `records:read` too checks [where it is u
 
 The tools add guardrails for agents:
 
-- **A note on every change to a record.** Each one takes a required `note` saying why, up to 500 characters. It is stored in the record's history next to the key's name and the client, **MCP**.
+- **A note on every change to a record.** Each one takes a required `note` saying why, up to 500 characters. It is stored in the record's history next to the key's or person's name and the client, **MCP**.
 - **No overwriting.** Changes to an existing record take the `expected_revision` the agent read, and the server's instructions ask agents to pass it. If someone changed the record since, the change is refused with `precondition_failed`, and the agent should read it again. Without it, the last write wins.
 - **Safe retries.** Every write takes an optional `idempotency_key`. Retrying with the same key never applies a change twice.
 - **Review before it goes live.** A change to a published record shows on your sites at once, so the server's instructions ask agents to propose it as a draft instead, unless you asked for a direct edit. The agent gives you the draft's `editor_url`, the record's page in the web app, to review it there. The draft waits until it is merged: by a person in the editor (**Publish changes**) or with `nohead drafts merge`, or by the agent with `merge_draft` once you ask it to, which makes one revision with the agent's `note` that names the draft. `schedule_draft` merges it at a set time instead, when you ask for that. A record has at most one draft, and `create_draft` on a record that has one is refused with `draft_exists` and its `draft_id`, so the agent changes that one with `update_draft`, passing the draft's `revision` as `expected_revision`. A draft changes no content until it is merged, so `create_draft` and `update_draft` take no `note`, and `create_draft` no `expected_revision`; `merge_draft` takes the draft's `revision` as `expected_revision`. Drafts are a convention the server's instructions ask for, not a limit on the key: with `records:write`, `update_record` and `publish_record` change a published record directly, and the same key can merge a draft. No scope allows drafts only.

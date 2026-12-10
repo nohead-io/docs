@@ -5,7 +5,7 @@ icon: sparkles
 description: Let AI agents read and change your content and schema next to your team, through the CLI, the MCP server or the API, with every change attributed and reversible.
 ---
 
-Agents work in Nohead next to people. Coding agents such as Claude Code, Cursor or Codex, chat apps, agent frameworks, CI jobs and scripts use the same public API as the web app, each with an API key of its own. Every change they make is attributed to that key and kept in history, so you can see what an agent did, and why, and undo it.
+Agents work in Nohead next to people. Coding agents such as Claude Code, Cursor or Codex, chat apps, agent frameworks, CI jobs and scripts use the same public API as the web app, each with an API key of its own or signed in as the person who connected them. Every change they make is attributed to that key or person and kept in history, so you can see what an agent did, and why, and undo it.
 
 ## Pick an interface
 
@@ -47,7 +47,7 @@ On your own machine, `nohead login` signs the CLI in for you, and `nohead link` 
 
 Whichever interface an agent uses, the same API stands behind it:
 
-- **Attributed.** History shows each change with the key's name and the client it came through, such as the CLI or MCP.
+- **Attributed.** History shows each change with the key's or person's name and the client it came through, such as the CLI or MCP.
 - **Explained.** A change can carry a note saying why, kept in history next to it: `--note` in the CLI, a required `note` on every MCP tool that changes a record, `Nohead-Change-Note` over HTTP.
 - **Reviewed.** With the CLI, the MCP server, an SDK or the API, an agent can propose changes as a draft that a person reviews, and merges or asks the agent to merge. New records start unpublished. Drafts are a convention, not a control: a key with `records:write` can also publish, change published records and merge drafts itself, and no scope allows drafts only.
 - **No lost edits.** A change can name the revision the agent read (`--if-revision`, `expected_revision`, `If-Match`), and is refused if someone changed the record since.
