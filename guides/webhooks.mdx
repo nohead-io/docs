@@ -254,6 +254,6 @@ export function verifyNoheadWebhook(secret, headers, body) {
 
 ## Rotate the secret
 
-Rotate a webhook's secret through the API, for example when it may have leaked. `POST /v1/webhooks/{webhook_id}/secrets` (`rotateSecret` in TypeScript, `rotate_secret` in Python and Ruby) returns the new secret, shown only then.
+Rotate a webhook's secret through the API or the CLI (`nohead webhooks rotate-secret <webhook_id>`), for example when it may have leaked. `POST /v1/webhooks/{webhook_id}/secrets` (`rotateSecret` in TypeScript, `rotate_secret` in Python and Ruby) returns the new secret, shown only then.
 
 For 24 hours after a rotation, each delivery carries a signature for the old secret and one for the new, so you can switch your receiver to the new secret without rejecting any. To stop signing with the old one sooner, find its ID with `GET /v1/webhooks/{webhook_id}/secrets` and retire it with `DELETE /v1/webhook-secrets/{secret_id}`. The newest secret can't be retired: rotate again instead.

@@ -60,7 +60,7 @@ curl -X POST "https://api.nohead.io/v1/collections/blog-posts/records" \
   -d '{"data": {"title": "Hello"}}'
 ```
 
-- The key is 1 to 255 printable ASCII characters; a UUID is a good choice. Keys are scoped to the API key that sends them.
+- The key is 1 to 255 printable ASCII characters, without spaces; a UUID is a good choice. Keys are scoped to the API key, or the connected app, that sends them.
 - The first response below `500` is stored for 24 hours, validation errors included. A retry with the same key and the same request (method, path, query string and body bytes) gets that response again, with its original `ETag` and `Location` headers and `Idempotent-Replayed: true`. Nothing runs a second time.
 - The same key with a different request is refused: `400`, detail code `reused`. Send the same bytes when you retry, and use a new key for a new request.
 - A retry while the first request is still running gets `409`, detail code `in_progress`. Wait and retry. A request that hasn't finished after 5 minutes is treated as abandoned, and the key can be used again.

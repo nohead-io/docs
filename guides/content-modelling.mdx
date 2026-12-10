@@ -207,7 +207,7 @@ Every collection is indexed for full-text search. Members search in the web app,
 | `sortable` | `true` or `false`: searches can sort on it (one value only) | Not available | Not available |
 | `returned` | `true` (the default) or `false`: public search hits return the field | `true` (the related records' IDs), `false`, or the related fields to return with each | `true` (its default parts), `false`, or the parts to return |
 
-Not every type takes every setting. Boolean and date fields can't be `searchable`, rich text and JSON fields can't be `filterable`, and only single-value text, integer, decimal, boolean, date and enum fields can be `sortable`. The API refuses the others.
+Not every type takes every setting. Boolean, date and asset fields can't be `searchable`, rich text and JSON fields can't be `filterable`, and only single-value text, integer, decimal, boolean, date and enum fields can be `sortable`. The API refuses the others.
 
 ```json
 "configuration": {
@@ -228,7 +228,7 @@ You can change a collection's name and description at any time, and its slug wit
 - **Changing a collection's slug** (its **Settings** in the web app, `nohead collections update --slug`, or `PATCH /v1/collections/{collection_id}`) keeps its records and fields. The old slug isn't kept as a field's old key is: requests that use it fail at once. Requests that name the collection by ID (`col_…`) keep working. A [schema file](/guides/schema-as-code) names collections by slug, relations' targets included, so pull it again after the change, or its next push creates a collection under the old slug and tries to point the file's relations at it.
 - **Changing a field's type, making it multiple, or adding or removing a date's time** rewrites stored values, so it runs as a [field migration](/guides/field-migrations). You can preview how many records convert cleanly before you start, and from the start the collection's fields can't change, and once it is running its records can't either.
 - **Tightening a field** (making it required, lowering a maximum, removing enum options) is refused while existing records would break the new rule. Fix those records first, or run a [field migration](/guides/field-migrations) that clears the values that break it or fills in records without a value.
-- **Deleting a field or collection** is a soft delete, and can be undone for 30 days (until its `purge_after`).
+- **Deleting a field or collection** is a soft delete, and can be undone for 30 days (until its `purge_after`): restore it in the web app, with `nohead fields restore` or `nohead collections restore`, or with `POST /v1/fields/{field_id}/restore` or `POST /v1/collections/{collection_id}/restore`.
 
 Each schema change bumps the collection's schema version, and each record carries the `schema_version` it was last written with.
 
