@@ -35,7 +35,7 @@ gem "nohead" # in your Gemfile
 
 </CodeGroup>
 
-Create a client with a project API key, made under **API keys** in the web app. Each reads `NOHEAD_API_KEY` from the environment when you don't pass one; none reads the key that `nohead login` saves for the [CLI](/cli/overview), so give your app a key of its own. Writing content, drafts, uploads and webhooks needs a key with **Published records only** off and the write scopes (`records:write`, `assets:write`, …); new keys are published-only by default. API keys belong to a project, so you never pass a project ID, and you can name collections by slug.
+Create a client with a project API key, made under **API keys** in the web app. Each reads `NOHEAD_API_KEY` from the environment when you don't pass one; none reads the [CLI](/cli/overview)'s sign-in from `nohead login`, so give your app a key of its own. Writing content, drafts, uploads and webhooks needs a key with **Published records only** off and the write scopes (`records:write`, `assets:write`, …); new keys are published-only by default. API keys belong to a project, so you never pass a project ID, and you can name collections by slug.
 
 <CodeGroup>
 
@@ -141,7 +141,7 @@ nohead.records.publish(post.id)
 
 </CodeGroup>
 
-Every write is versioned and attributed to the key. Add a note to history with `changeNote` (TypeScript) or `change_note` (Python, Ruby).
+Every write is versioned and attributed to the key, or to the person whose access token the client sends. Add a note to history with `changeNote` (TypeScript) or `change_note` (Python, Ruby).
 
 ## Review changes before they go live
 
