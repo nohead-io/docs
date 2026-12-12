@@ -61,7 +61,9 @@ Image components take a loader that turns a source and a width into a URL. [@noh
 
 Given both a width and a height and no `fit`, Astro's image service and the Nuxt provider crop the image to fill them, as the frameworks' own services do.
 
-In your own code, `imageUrl(asset, { width: 800, fit: "cover", format: "webp" })` writes the options into an asset's URL; Python has `nohead.images.image_url` and Ruby `Nohead::Images.url` ([SDKs](/sdks/overview#upload-files)). Without the SDK, a loader only has to add the options before `/plain/`:
+In Astro, `position` picks the part a crop keeps: a side or corner (`top`, `left bottom`), a compass point (`northeast`), or `attention` for the most interesting part. A percentage crops from the centre. `fit="outside"` scales an image to cover its box with nothing cut off when Astro has its original size (`imageMetadata`); without that, it crops to the box.
+
+In your own code, `imageUrl(asset, { width: 800, fit: "cover", format: "webp" })` writes the options into an asset's URL, in place of any the URL already has (a format it ends in stays unless you give one); Python has `nohead.images.image_url` and Ruby `Nohead::Images.url` ([SDKs](/sdks/overview#upload-files)). Without the SDK, a loader only has to add the options before `/plain/`:
 
 ```javascript
 // Next.js, by hand: a file named by images.loaderFile in next.config
