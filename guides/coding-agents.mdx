@@ -22,7 +22,7 @@ In CI, or for an agent that should act with a key of its own, create a key in th
 ## Output agents can rely on
 
 - With `--json`, stdout carries exactly one JSON document: the API's own representation of the result, or for `schema` commands the plan.
-- Errors go to stderr. With `--json`, they use the API's error envelope, `{ "error": { "type", "message", "request_id", "details" } }`, and the CLI adds a few types of its own, such as `network_error` and `schema_differs`. Quote the `request_id` when you ask for support.
+- Errors go to stderr. With `--json`, stderr carries nothing else, and an error uses the API's error envelope, `{ "error": { "type", "message", "request_id", "details" } }`, and the CLI adds a few types of its own, such as `network_error` and `schema_differs`. Quote the `request_id` when you ask for support.
 - Rate limits (`429`), network failures and `5xx` responses are retried on their own, and every write carries an `Idempotency-Key`, so a retry never applies a change twice.
 - Exit codes tell API errors, usage errors and an unreachable API apart: [Output and exit codes](/cli/overview#output-and-exit-codes) lists them.
 

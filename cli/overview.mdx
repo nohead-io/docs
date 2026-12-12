@@ -18,7 +18,7 @@ nohead --version                    # the CLI's version, then the SDK's
 ```
 
 <Tip>
-Pin a version in CI, such as `npx nohead@0.13`, so an upgrade is a change you choose. Until 1.0, any release may break scripts that use the CLI; its [releases](https://github.com/nohead-io/nohead-cli/releases) mark what under **Breaking**.
+Pin a version in CI, such as `npx nohead@0.14`, so an upgrade is a change you choose. Until 1.0, any release may break scripts that use the CLI; its [releases](https://github.com/nohead-io/nohead-cli/releases) mark what under **Breaking**.
 </Tip>
 
 ## Sign in
@@ -74,9 +74,9 @@ Flags win over environment variables, which win over `nohead.json`, saved keys a
 Scripts and agents can rely on this:
 
 - **stdout** carries only results. With `--json`, exactly one JSON document, the API's representation; `records export` writes JSON Lines.
-- **stderr** carries errors, summaries and diagnostics. With `--json`, errors use the API's error envelope, `{ "error": { "type", "message", "request_id", "details" } }`.
+- **stderr** carries errors, summaries and diagnostics. With `--json`, it carries only an error, in the API's error envelope, `{ "error": { "type", "message", "request_id", "details" } }`: summaries, progress and retries are left out, apart from `nohead login`'s sign-in instructions.
 - **Exit codes:** `0` success, `1` an API error (validation, authentication, permission, not found, a stale revision, a plan limit, import failures), `2` a usage error (bad arguments, no API key, unreadable files), `3` the API or storage unreachable, `4` an unexpected failure in the CLI (`NOHEAD_DEBUG=1` prints the stack).
-- **Retries:** up to 3, reported on stderr. A `429` is retried after its `Retry-After` (up to 60 seconds); network failures and `500`, `502`, `503` and `504` with backoff. Every write carries an `Idempotency-Key`, so a retry never writes twice.
+- **Retries:** up to 3, reported on stderr without `--json`. A `429` is retried after its `Retry-After` (up to 60 seconds); network failures and `500`, `502`, `503` and `504` with backoff. Every write carries an `Idempotency-Key`, so a retry never writes twice.
 - Deleting a collection and discarding a draft need `--yes`; a discarded draft can't be restored. Everything else is soft-deleted and can be restored for 30 days, a webhook in the web app or through the API.
 
 ## Lists and filters
