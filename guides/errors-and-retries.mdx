@@ -61,10 +61,10 @@ curl -X POST "https://api.nohead.io/v1/collections/blog-posts/records" \
 ```
 
 - The key is 1 to 255 printable ASCII characters, without spaces; a UUID is a good choice. Keys are scoped to the API key, or the connected app, that sends them.
-- The first response below `500` is stored for 24 hours, validation errors included. A retry with the same key and the same request (method, path, query string and body bytes) gets that response again, with its original `ETag` and `Location` headers and `Idempotent-Replayed: true`. Nothing runs a second time.
+- The first response below `500`, other than a `429`, is stored for 24 hours, validation errors included. A retry with the same key and the same request (method, path, query string, body bytes and, if you send one, the `Nohead-Project` header) gets that response again, with its original `ETag` and `Location` headers and `Idempotent-Replayed: true`. Nothing runs a second time.
 - The same key with a different request is refused: `400`, detail code `reused`. Send the same bytes when you retry, and use a new key for a new request.
 - A retry while the first request is still running gets `409`, detail code `in_progress`. Wait and retry. A request that hasn't finished after 5 minutes is treated as abandoned, and the key can be used again.
-- A `5xx` response doesn't keep the key, so retrying runs the request again.
+- A `429` or `5xx` response doesn't keep the key, so retrying runs the request again.
 
 The SDKs send a key with every write, the same on each of their retries. For a job that may run twice, pass your own key, as in [the SDK guide](/sdks/overview#retries-and-idempotency).
 
