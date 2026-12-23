@@ -41,7 +41,7 @@ nohead.records.unpublish(id)
 
 Each is a `publish` or `unpublish` revision in the record's [history](/guides/history), and takes a change note and `If-Match` like any record write. Publishing a published record, or unpublishing an unpublished one, changes nothing. Unpublishing keeps the content, and publishing again sets a new `published_at`.
 
-To publish or unpublish up to 100 records at once, `POST /v1/collections/{collection_id}/record-batches` with `action: "publish"` or `"unpublish"` and their `record_ids`. Each record is changed as if by its own request, and one that fails doesn't stop the others.
+To publish or unpublish up to 100 records at once, `POST /v1/collections/{collection_id}/record-batches` with `action: "publish"` or `"unpublish"` and their `record_ids`. Each record is changed as if by its own request, and one that fails doesn't stop the others. Large records can need [more than one batch](/guides/writing-content#change-many-records-at-once).
 
 In the web app, Editors and every role above can publish; Viewers can't. API keys publish with `records:write`.
 
