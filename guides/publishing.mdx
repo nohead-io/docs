@@ -116,7 +116,7 @@ Discarding a draft (`DELETE /v1/drafts/{draft_id}`) leaves the record unchanged.
 
 ## Schedule publishing
 
-A record's schedule publishes it at `publish_at` and unpublishes it at `unpublish_at`, within a minute of each time. In the web app, choose **Schedule**, set **Publish at** and **Unpublish at**, and choose **Save schedule**.
+A record's schedule publishes it at `publish_at` and unpublishes it at `unpublish_at`, within a minute of each time. In the web app, choose **Schedule**, set **Publish at** and **Unpublish at**, and choose **Save schedule**. On a published record the button is **Schedule unpublish**, and sets only **Unpublish at**.
 
 ```bash
 curl -X PUT "https://api.nohead.io/v1/records/rec_01J9ZQ3F8X/schedule" \

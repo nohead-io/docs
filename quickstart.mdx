@@ -16,7 +16,7 @@ description: Create a project, publish a record and fetch it from your code.
     Open the collection, choose **New record**, fill in its fields and choose **Create and publish** from the **Create** button's menu. Records start unpublished; only published records are visible to published-only keys.
   </Step>
   <Step title="Create an API key">
-    Under **API keys**, choose **New API key** and give it the **Read records** scope (`records:read`). Leave **Published records only** on (the default) for a key your live site uses, so unpublished records never reach it; turn it off for a key that writes. A published-only key starts `nohead_pk_`, and any other key `nohead_sk_`. [API keys](/guides/api-keys) lists every scope.
+    Under **API keys**, choose **New API key**. A new key can read records and assets (`records:read` and `assets:read`) unless you change its scopes. Leave **Published records only** on (the default) for a key your live site uses, so unpublished records never reach it; turn it off for a key that writes. A published-only key starts `nohead_pk_`, and any other key `nohead_sk_`. [API keys](/guides/api-keys) lists every scope.
 
     <Warning>
     The key is shown only once. If you lose it, create a new one and revoke the old one.

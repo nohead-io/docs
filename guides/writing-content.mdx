@@ -42,7 +42,7 @@ A value that doesn't pass is a `422`, with a detail for each field, keyed by its
 
 ## Update a record
 
-In the web app, open a record, change it and choose **Save**.
+In the web app, open a record, change it and choose **Save**. On a published record the button is **Save and publish**: the changes go live at once.
 
 Through the API, `PATCH /v1/records/{record_id}` changes only the fields in `data`. Each key you send replaces that field's value, `null` clears it, and the fields you leave out keep their values:
 
