@@ -167,6 +167,8 @@ Each record is changed as if by its own request: one revision for each change it
 
 `changed` is `false` for a record that was already in that state, such as publishing a published record: it gets no revision. The request as a whole is refused, changing nothing, when `action` is unknown, `record_ids` isn't 1 to 100 distinct IDs, or an `update` has no `data` (`422`). Batches take a change note and an `Idempotency-Key`, but not `If-Match`.
 
+A batch changes up to 10 MB of records. The ones past that fail with the detail code `too_large` on `record_ids`: send them again in another batch.
+
 <CodeGroup>
 
 ```ts TypeScript
