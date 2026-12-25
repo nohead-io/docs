@@ -91,6 +91,8 @@ console.log(data.id, requestId, response.headers.get("RateLimit-Remaining"))
 
 `@nohead/sdk/search` searches published records with a search token (`searchPublic`), with no dependencies, so it suits browser code. See [Public search](/guides/public-search#with-the-typescript-sdk).
 
+In an [Expo](https://expo.dev) project, the SDK runs in the server routes that a phone app and its website read from. [Expo and React Native](/guides/expo) shows how, and keeps the content on the phone for when there's no connection.
+
 Framework adapters build on this SDK, as packages with releases of their own, and are listed under **Adapters**. [`@nohead/astro`](/adapters/astro) loads collections into Astro's content collections, typed from their fields, and has an image service for Nohead's images.
 
 ## Methods
