@@ -75,8 +75,9 @@ export interface Post {
   title: string
   body: RichTextNode | null
   cover: Picture | null
-  /** The pictures and videos in the body, by asset ID. */
-  media: Record<string, Picture | Video>
+  /** The pictures and the videos in the body, by asset ID. */
+  pictures: Record<string, Picture>
+  videos: Record<string, Video>
 }
 
 const nohead = new Nohead({ timeout: 10_000, maxRetries: 0 }) // reads NOHEAD_API_KEY
@@ -93,12 +94,8 @@ export async function GET() {
       title: data.title,
       body: data.body,
       cover: picture(expanded.cover_image),
-      media: Object.fromEntries(
-        (expanded.body ?? []).flatMap((asset) => {
-          const found = picture(asset) ?? video(asset)
-          return found ? [[asset.id, found]] : []
-        })
-      ),
+      pictures: byId(expanded.body, picture),
+      videos: byId(expanded.body, video),
     }))
     return Response.json(posts, { headers: { "Cache-Control": "public, max-age=60" } })
   } catch (error) {
@@ -115,6 +112,15 @@ function picture(asset: Asset | null): Picture | null {
 
 function video({ media_url, width, height, alt }: Asset): Video | null {
   return media_url ? { media_url, width, height, alt: alt ?? "" } : null
+}
+
+function byId<T>(assets: Asset[] = [], read: (asset: Asset) => T | null): Record<string, T> {
+  return Object.fromEntries(
+    assets.flatMap((asset) => {
+      const found = read(asset)
+      return found ? [[asset.id, found]] : []
+    })
+  )
 }
 ```
 
@@ -142,7 +148,8 @@ import type { Post, RichTextNode, Video } from "@/app/api/posts+api"
 /** Your website, for links in rich text that are relative, such as `/about`. */
 const SITE = "https://www.example.com"
 
-type Media = Post["media"]
+/** Where the body's pictures and videos are: the post. */
+type Media = Pick<Post, "pictures" | "videos">
 
 export function RichText({ nodes = [], media }: { nodes?: RichTextNode[]; media: Media }) {
   return (
@@ -189,9 +196,9 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
         </ScrollView>
       )
     case "image": {
-      const picture = media[node.attrs?.asset_id ?? ""]
+      const picture = media.pictures[node.attrs?.asset_id ?? ""]
       const alt = node.attrs?.alt || picture?.alt
-      return picture && "image_url" in picture ? (
+      return picture ? (
         <Image
           source={imageUrl(picture, { width: 1200, format: "webp" })}
           accessible={!!alt}
@@ -201,8 +208,8 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
       ) : null
     }
     case "video": {
-      const video = media[node.attrs?.asset_id ?? ""]
-      return video && "media_url" in video ? (
+      const video = media.videos[node.attrs?.asset_id ?? ""]
+      return video ? (
         <VideoBlock key={video.media_url} video={video} alt={node.attrs?.alt || video.alt} />
       ) : null
     }
@@ -261,7 +268,7 @@ function Player({ url, alt, onClose }: { url: string; alt: string; onClose: () =
       </Pressable>
       {status === "error" ? (
         <Text accessibilityRole="alert" style={styles.videoText}>
-          The video can't be loaded. Close it and try again.
+          The video can't be played here. If you have no connection, close it and try again later.
         </Text>
       ) : (
         // Not `accessible`, which would hide the player's controls from screen readers.
@@ -413,7 +420,7 @@ export function Posts() {
           <Text accessibilityRole="header" style={[text, { fontSize: 28, fontWeight: "700" }]}>
             {post.title}
           </Text>
-          <RichText nodes={post.body?.content} media={post.media} />
+          <RichText nodes={post.body?.content} media={post} />
         </View>
       )}
     />
@@ -440,7 +447,7 @@ Press `i` or `a` where `npx expo start` runs to open the app in a simulator or a
 Import it in a component, as here, and not in a file in `src/app`: Expo's development server puts all of those into the website, where `expo-sqlite` needs [settings of its own](https://docs.expo.dev/versions/latest/sdk/sqlite/#web-setup).
 
 - **Pictures** the reader has seen come from `expo-image`'s own cache on the phone. To have the others too, call `Image.prefetch` with their URLs after a refresh. The phone may empty that cache, so for pictures that have to be there, download them with [`expo-file-system`](https://docs.expo.dev/versions/latest/sdk/filesystem/) into the app's documents.
-- **Videos** play from the network. Without a connection, the player says that the video can't be loaded.
+- **Videos** play from the network. Without a connection, or for [a format the phone doesn't play](/guides/images#video-audio-and-other-files), the player says that it can't play the video.
 - **Hundreds of posts** are better kept as rows in [`expo-sqlite`](https://docs.expo.dev/versions/latest/sdk/sqlite/) than as one value.
 - **To refresh when the app comes back** to the front, call `refresh` from an [`AppState`](https://reactnative.dev/docs/appstate) listener as well.
 

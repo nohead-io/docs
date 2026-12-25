@@ -205,7 +205,7 @@ video {
 }
 ```
 
-A site with a Content-Security-Policy has to allow the hosts the files come from: `img-src https://images.nohead.io` for images and `media-src https://media.nohead.io` for videos. If it sanitises the HTML, allow `<video>` and its attributes, which many sanitisers list separately: `src`, `controls`, `playsinline`, `preload`, `loading`, `width`, `height` and `aria-label`. Without `src` and `controls` it can't be played, and where the tag is removed, the link to the video inside it may be all that's left.
+A site with a Content-Security-Policy has to allow the hosts the files come from: `img-src https://images.nohead.io` for images and `media-src https://media.nohead.io` for videos. Captions in a `<track>` follow `media-src` too, so with your own on the site, that's `media-src 'self' https://media.nohead.io`. If it sanitises the HTML, allow `<video>` and its attributes, which many sanitisers list separately: `src`, `controls`, `playsinline`, `preload`, `loading`, `width`, `height` and `aria-label`. Without `src` and `controls` it can't be played, and where the tag is removed, the link to the video inside it may be all that's left.
 
 In Markdown, a video is written as an image, so an ordinary renderer makes it an `<img>`, which most browsers can't play. Read HTML instead, or have the renderer make a player of each image on the media host. With [react-markdown](https://github.com/remarkjs/react-markdown), and [remark-gfm](https://github.com/remarkjs/remark-gfm) for tables and strikethrough:
 
