@@ -455,7 +455,7 @@ Press `i` or `a` where `npx expo start` runs to open the app in a simulator or a
 Import it in a component, as here, and not in a file in `src/app`: Expo's development server puts all of those into the website, where `expo-sqlite` needs [settings of its own](https://docs.expo.dev/versions/latest/sdk/sqlite/#web-setup).
 
 - **Pictures** the reader has seen come from `expo-image`'s own cache on the phone. To have the others too, call `Image.prefetch` with their URLs after a refresh. The phone may empty that cache, so for pictures that have to be there, download them with [`expo-file-system`](https://docs.expo.dev/versions/latest/sdk/filesystem/) into the app's documents.
-- **Videos** play from the network. Without a connection, or for [a format the phone doesn't play](/guides/images#video-audio-and-other-files), the player says that it can't play the video.
+- **Videos** play from the network. Without a connection, the player says that it can't play the video. [A format the phone doesn't play](/guides/images#video-audio-and-other-files) gets the same message, or on some Android phones only its sound, so upload MP4 with H.264 video and AAC audio.
 - **Hundreds of posts** are better kept as rows in [`expo-sqlite`](https://docs.expo.dev/versions/latest/sdk/sqlite/) than as one value.
 - **To refresh when the app comes back** to the front, call `refresh` from an [`AppState`](https://reactnative.dev/docs/appstate) listener as well.
 
