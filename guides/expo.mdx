@@ -140,8 +140,8 @@ import { useEvent } from "expo"
 import { Image } from "expo-image"
 import { useTheme } from "expo-router"
 import { useVideoPlayer, VideoView } from "expo-video"
-import { type ReactNode, useState } from "react"
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { type ReactNode, useEffect, useState } from "react"
+import { AccessibilityInfo, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import type { Post, RichTextNode, Video } from "@/app/api/posts+api"
 
@@ -231,6 +231,9 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
   }
 }
 
+const CANNOT_PLAY =
+  "The video can't be played here. If you have no connection, close it and try again later."
+
 /** A button that opens the player: a player starts to download its video as soon as it's made. */
 function VideoBlock({ video, alt }: { video: Video; alt: string }) {
   const [playing, setPlaying] = useState(false)
@@ -262,15 +265,17 @@ function VideoBlock({ video, alt }: { video: Video; alt: string }) {
 function Player({ url, alt, onClose }: { url: string; alt: string; onClose: () => void }) {
   const player = useVideoPlayer(url, (player) => player.play())
   const { status } = useEvent(player, "statusChange", { status: player.status })
+  const failed = status === "error"
+  useEffect(() => {
+    if (failed) AccessibilityInfo.announceForAccessibility(CANNOT_PLAY)
+  }, [failed])
   return (
     <SafeAreaView style={styles.player}>
       <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}>
         <Text style={styles.videoText}>Close</Text>
       </Pressable>
-      {status === "error" ? (
-        <Text accessibilityRole="alert" style={styles.videoText}>
-          The video can't be played here. If you have no connection, close it and try again later.
-        </Text>
+      {failed ? (
+        <Text style={styles.videoText}>{CANNOT_PLAY}</Text>
       ) : (
         // Not `accessible`, which would hide the player's controls from screen readers.
         <VideoView player={player} accessibilityLabel={alt} style={styles.fill} />
@@ -331,6 +336,8 @@ const styles = StyleSheet.create({
   code: { fontFamily: process.env.EXPO_OS === "ios" ? "Menlo" : "monospace" },
 })
 ```
+
+A new project is locked to portrait, and its videos with it. To let people turn the phone, set `orientation` to `default` in `app.json` and build the app again.
 
 Put your website's address in `SITE`. Editors can link to a page of your site as `/about`, which a phone can't open without it.
 
@@ -502,7 +509,7 @@ export function Posts() {
 }
 ```
 
-The [HTML](/guides/content-modelling#read-html-markdown-or-plain-text) has its text and attributes escaped, so it can go into the page as it is. Its pictures and videos are up to 1,600 pixels wide and its code lines can be long, so keep them inside the page, at the end of `src/global.css`:
+The [HTML](/guides/content-modelling#read-html-markdown-or-plain-text) has its text and attributes escaped, so it can go into the page as it is. Its pictures and video players are up to 1,600 pixels wide and its code lines can be long, so keep them inside the page, at the end of `src/global.css`:
 
 ```css src/global.css
 article img,
