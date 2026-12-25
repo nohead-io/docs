@@ -1,0 +1,474 @@
+---
+title: Expo and React Native
+sidebarTitle: Expo
+icon: smartphone
+description: Show Nohead's content in an iPhone and Android app built with Expo, keep it for when there's no connection, and make the website from the same project.
+---
+
+An [Expo](https://expo.dev) project can hold an app for iPhone and Android, its website and the server they both read from. This guide builds all three around a list of blog posts, with the [TypeScript SDK](/sdks/typescript):
+
+- **The server** has the API key, reads the posts from Nohead and answers the app.
+- **The app** asks your server for the posts, draws them with the phone's own text, and keeps a copy for when there's no connection.
+- **The website** is rendered on the server, with the posts as HTML.
+
+The app doesn't call Nohead itself: a key inside an app can be read by anyone who downloads it, and every reader's requests would count towards [your plan](/guides/plans-and-usage#making-the-most-of-your-api-requests). Through your server, one cached answer serves everyone.
+
+The code is for Expo SDK 58 or later.
+
+## Before you start
+
+You need a collection and a key that reads it. The [quickstart](/quickstart) makes both: choose the **Blog posts** template, publish a post or two, and leave **Published records only** on for the key. It needs the scopes a new key has, **Read records** and **Read assets**.
+
+Then create the app, with the SDK and the packages this guide uses:
+
+```bash
+npx create-expo-app@latest my-app
+cd my-app
+npm install @nohead/sdk
+npx expo install expo-image expo-server expo-sqlite
+```
+
+Put the key in a file named `.env.local`, which the new project's `.gitignore` leaves out of git:
+
+```text .env.local
+NOHEAD_API_KEY=nohead_pk_...
+```
+
+<Warning>
+Don't give the variable a name that starts with `EXPO_PUBLIC_`: Expo writes those into the app and the website, where anyone can read them.
+</Warning>
+
+A server needs `"output": "server"` under `web` in app.json. A new project has it already.
+
+## Read the posts on your server
+
+A file whose name ends in `+api.ts` is an [API route](https://docs.expo.dev/router/web/api-routes/): it runs on your server and never becomes part of the app. This one answers `/api/posts` with what the app shows, and nothing else:
+
+```ts src/app/api/posts+api.ts
+import { Nohead, type Asset } from "@nohead/sdk"
+
+export interface RichTextNode {
+  type: string
+  text?: string
+  marks?: { type: string; attrs?: { href?: string } }[]
+  attrs?: { level?: number; start?: number; asset_id?: string; alt?: string | null }
+  content?: RichTextNode[]
+}
+
+export interface Picture {
+  image_url: string
+  width: number
+  height: number
+  alt: string
+}
+
+export interface Post {
+  id: string
+  title: string
+  body: RichTextNode | null
+  cover: Picture | null
+  /** The pictures in the body, by asset ID. */
+  pictures: Record<string, Picture>
+}
+
+const nohead = new Nohead({ timeout: 10_000, maxRetries: 0 }) // reads NOHEAD_API_KEY
+
+export async function GET() {
+  try {
+    const page = await nohead.records.list<
+      { title: string; body: RichTextNode | null },
+      { cover_image: Asset | null; body?: Asset[] }
+    >("blog-posts", { sort: "-published_on", limit: 20, expand: ["cover_image", "body"] })
+
+    const posts = page.data.map(({ id, data, expanded }): Post => ({
+      id,
+      title: data.title,
+      body: data.body,
+      cover: picture(expanded.cover_image),
+      pictures: Object.fromEntries(
+        (expanded.body ?? []).flatMap((asset) => {
+          const found = picture(asset)
+          return found ? [[asset.id, found]] : []
+        })
+      ),
+    }))
+    return Response.json(posts, { headers: { "Cache-Control": "public, max-age=60" } })
+  } catch (error) {
+    console.error(error)
+    return Response.json({ error: "The posts can't be read right now." }, { status: 502 })
+  }
+}
+
+function picture(asset: Asset | null): Picture | null {
+  if (!asset?.image_url || !asset.width || !asset.height) return null
+  const { image_url, width, height, alt } = asset
+  return { image_url, width, height, alt: alt ?? "" }
+}
+```
+
+- `expand` brings the cover and the pictures in the body along, so the app needs one request for everything. [Reading content](/guides/reading-content#embed-related-records-and-assets) explains it.
+- `Cache-Control` lets the phone, and a host that caches answers, reuse one for a minute. A refresh then shows a published change within about a minute.
+- The `catch` matters. An error from the SDK carries the API's status and message, which are for you and not for your readers, so log it and answer in your own words.
+
+Start the project with `npx expo start` and open [localhost:8081/api/posts](http://localhost:8081/api/posts) to see the posts as JSON.
+
+## Show them in the app
+
+A phone has no HTML, so the app reads rich text as [the document](/guides/content-modelling#the-document) and draws each block with a native component. This one draws every block and mark that Nohead's editor has:
+
+```tsx src/components/rich-text.tsx
+import { imageUrl } from "@nohead/sdk/images"
+import { Image } from "expo-image"
+import { useTheme } from "expo-router"
+import type { ReactNode } from "react"
+import { Linking, ScrollView, StyleSheet, Text, View } from "react-native"
+import type { Picture, RichTextNode } from "@/app/api/posts+api"
+
+/** Your website, for links in rich text that are relative, such as `/about`. */
+const SITE = "https://www.example.com"
+
+type Pictures = Record<string, Picture>
+
+export function RichText({ nodes = [], pictures }: { nodes?: RichTextNode[]; pictures: Pictures }) {
+  return (
+    <View style={styles.blocks}>
+      {nodes.map((node, i) => (
+        <Block key={i} node={node} pictures={pictures} />
+      ))}
+    </View>
+  )
+}
+
+function Block({ node, pictures }: { node: RichTextNode; pictures: Pictures }) {
+  const { colors } = useTheme()
+  const text = { color: colors.text }
+  const line = { borderColor: colors.text }
+  const inside = <RichText nodes={node.content} pictures={pictures} />
+  switch (node.type) {
+    case "paragraph":
+      return <Text style={[styles.text, text]}>{inline(node.content)}</Text>
+    case "heading":
+      return (
+        <Text accessibilityRole="header" style={[styles.heading, text]}>
+          {inline(node.content)}
+        </Text>
+      )
+    case "bulletList":
+    case "orderedList":
+      return node.content?.map((item, i) => (
+        <View key={i} style={styles.row}>
+          <Text style={[styles.text, text]}>
+            {node.type === "orderedList" ? `${(node.attrs?.start ?? 1) + i}.` : "•"}
+          </Text>
+          <View style={styles.fill}>
+            <RichText nodes={item.content} pictures={pictures} />
+          </View>
+        </View>
+      ))
+    case "blockquote":
+      return <View style={[styles.quote, line]}>{inside}</View>
+    case "codeBlock":
+      return (
+        <ScrollView horizontal>
+          <Text style={[styles.code, text]}>{node.content?.map((child) => child.text).join("")}</Text>
+        </ScrollView>
+      )
+    case "image": {
+      const picture = pictures[node.attrs?.asset_id ?? ""]
+      const alt = node.attrs?.alt || picture?.alt
+      return picture ? (
+        <Image
+          source={imageUrl(picture, { width: 1200, format: "webp" })}
+          accessible={!!alt}
+          accessibilityLabel={alt}
+          style={{ width: "100%", aspectRatio: picture.width / picture.height }}
+        />
+      ) : null
+    }
+    case "horizontalRule":
+      return <View style={[styles.rule, line]} />
+    case "table":
+      return node.content?.map((row, i) => (
+        <View key={i} style={styles.row}>
+          {row.content?.map((cell, j) => (
+            <View key={j} style={styles.fill}>
+              <RichText nodes={cell.content} pictures={pictures} />
+            </View>
+          ))}
+        </View>
+      ))
+    default:
+      return inside
+  }
+}
+
+async function open(href: string) {
+  try {
+    await Linking.openURL(new URL(href, SITE).href)
+  } catch (error) {
+    console.warn(error)
+  }
+}
+
+function inline(nodes: RichTextNode[] = []): ReactNode {
+  return nodes.map((node, i) => {
+    if (node.type === "hardBreak") return "\n"
+    const has = (type: string) => node.marks?.some((mark) => mark.type === type)
+    const href = node.marks?.find((mark) => mark.type === "link")?.attrs?.href
+    return (
+      <Text
+        key={i}
+        accessibilityRole={href ? "link" : undefined}
+        onPress={href ? () => open(href) : undefined}
+        style={[
+          has("bold") && styles.bold,
+          has("italic") && styles.italic,
+          has("code") && styles.code,
+          (has("underline") || href) && styles.underline,
+          has("strike") && (has("underline") || href ? styles.both : styles.strike),
+        ]}
+      >
+        {node.text}
+      </Text>
+    )
+  })
+}
+
+const styles = StyleSheet.create({
+  blocks: { gap: 12 },
+  text: { fontSize: 17, lineHeight: 25 },
+  heading: { fontSize: 22, fontWeight: "700", marginTop: 12 },
+  row: { flexDirection: "row", gap: 8 },
+  fill: { flex: 1 },
+  quote: { borderLeftWidth: 3, paddingLeft: 12 },
+  rule: { borderTopWidth: 1 },
+  bold: { fontWeight: "700" },
+  italic: { fontStyle: "italic" },
+  underline: { textDecorationLine: "underline" },
+  strike: { textDecorationLine: "line-through" },
+  both: { textDecorationLine: "underline line-through" },
+  code: { fontFamily: process.env.EXPO_OS === "ios" ? "Menlo" : "monospace" },
+})
+```
+
+Put your website's address in `SITE`. Editors can link to a page of your site as `/about`, which a phone can't open without it.
+
+The list asks your server for the posts, shows them, and keeps them on the phone:
+
+```tsx src/components/posts.tsx
+import { imageUrl } from "@nohead/sdk/images"
+import { Image } from "expo-image"
+import { useTheme } from "expo-router"
+import "expo-sqlite/localStorage/install"
+import { useCallback, useEffect, useState } from "react"
+import { FlatList, Text, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import type { Post } from "@/app/api/posts+api"
+import { RichText } from "@/components/rich-text"
+
+/** Change the number when `Post` changes shape: a new version of the app can't use an old copy. */
+const KEY = "posts-1"
+
+function usePosts() {
+  // What the phone kept last time, so there's something to show at once.
+  const [posts, setPosts] = useState<Post[] | null>(() => JSON.parse(localStorage.getItem(KEY) ?? "null"))
+  const [failed, setFailed] = useState(false)
+
+  const refresh = useCallback(async () => {
+    try {
+      const response = await fetch("/api/posts", { signal: AbortSignal.timeout(15_000) })
+      if (!response.ok) throw new Error(`The server answered ${response.status}.`)
+      const latest: Post[] = await response.json()
+      setPosts(latest)
+      setFailed(false)
+      localStorage.setItem(KEY, JSON.stringify(latest))
+    } catch (error) {
+      // Without a connection, the copy stays on the screen.
+      console.warn(error)
+      setFailed(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    refresh()
+  }, [refresh])
+
+  return { posts, failed, refresh }
+}
+
+export function Posts() {
+  const { posts, failed, refresh } = usePosts()
+  const [pulled, setPulled] = useState(false)
+  const { colors } = useTheme()
+  const { top } = useSafeAreaInsets()
+  const text = { color: colors.text }
+
+  async function pull() {
+    setPulled(true)
+    await refresh()
+    setPulled(false)
+  }
+
+  return (
+    <FlatList
+      data={posts ?? []}
+      keyExtractor={(post) => post.id}
+      refreshing={pulled}
+      onRefresh={pull}
+      // Clear of the status bar: iPhone does it by itself, Android needs the space.
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{
+        padding: 20,
+        paddingTop: process.env.EXPO_OS === "android" ? top + 20 : 20,
+        gap: 40,
+      }}
+      ListEmptyComponent={
+        <Text style={text}>
+          {posts ? "No posts yet." : failed ? "The posts can't be loaded. Pull down to try again." : "Loading…"}
+        </Text>
+      }
+      renderItem={({ item: post }) => (
+        <View style={{ gap: 12 }}>
+          {post.cover && (
+            <Image
+              source={imageUrl(post.cover, { width: 1200, format: "webp" })}
+              accessible={!!post.cover.alt}
+              accessibilityLabel={post.cover.alt}
+              style={{ width: "100%", aspectRatio: post.cover.width / post.cover.height }}
+            />
+          )}
+          <Text accessibilityRole="header" style={[text, { fontSize: 28, fontWeight: "700" }]}>
+            {post.title}
+          </Text>
+          <RichText nodes={post.body?.content} pictures={post.pictures} />
+        </View>
+      )}
+    />
+  )
+}
+```
+
+And the screen shows the list:
+
+```tsx src/app/index.tsx
+export { Posts as default } from "@/components/posts"
+```
+
+Press `i` or `a` where `npx expo start` runs to open the app in a simulator or an emulator. The website (`w`) fails with an error about `wa-sqlite.wasm` until you [add it](#add-the-website).
+
+`fetch("/api/posts")` needs no address while you develop: Expo sends it to your computer. A released app needs [your server's address](#deploy).
+
+`imageUrl` writes a size and a format into an image's URL, so a phone downloads a WebP 1,200 pixels wide rather than the original. It makes no request and needs no key, so it's safe in the app. [Images](/guides/images) lists what else a URL can do.
+
+### Without a connection
+
+`expo-sqlite/localStorage/install` gives the app the browser's `localStorage`, stored on the phone. The app opens with the posts it kept last time and replaces them when the server answers. If it can't reach the server, the kept posts stay.
+
+Import it in a component, as here, and not in a file in `src/app`: Expo's development server puts all of those into the website, where `expo-sqlite` needs [settings of its own](https://docs.expo.dev/versions/latest/sdk/sqlite/#web-setup).
+
+- **Pictures** the reader has seen come from `expo-image`'s own cache on the phone. To have the others too, call `Image.prefetch` with their URLs after a refresh. The phone may empty that cache, so for pictures that have to be there, download them with [`expo-file-system`](https://docs.expo.dev/versions/latest/sdk/filesystem/) into the app's documents.
+- **Hundreds of posts** are better kept as rows in [`expo-sqlite`](https://docs.expo.dev/versions/latest/sdk/sqlite/) than as one value.
+- **To refresh when the app comes back** to the front, call `refresh` from an [`AppState`](https://reactnative.dev/docs/appstate) listener as well.
+
+## Add the website
+
+On the web, rich text is simplest as HTML, which the API writes for you. Give the screen a [loader](https://docs.expo.dev/router/web/data-loaders/), which runs on the server, by replacing `src/app/index.tsx`:
+
+```tsx src/app/index.tsx
+import { Nohead } from "@nohead/sdk"
+import { setResponseHeaders, StatusError } from "expo-server"
+import { Posts } from "@/components/posts"
+
+export async function loader() {
+  try {
+    const nohead = new Nohead({ timeout: 10_000, maxRetries: 0 })
+    const page = await nohead.records.list<{ title: string; body: string | null }>("blog-posts", {
+      sort: "-published_on",
+      limit: 20,
+      rich_text: "html",
+    })
+    setResponseHeaders({ "Cache-Control": "public, max-age=60" })
+    return page.data.map(({ id, data }) => ({ id, title: data.title, body: data.body ?? "" }))
+  } catch (error) {
+    console.error(error)
+    throw new StatusError(502, "The posts can't be read right now.")
+  }
+}
+
+export default Posts
+```
+
+Then add the website's version of the component. Expo picks a file that ends in `.web.tsx` for the website, and the other for the app:
+
+```tsx src/components/posts.web.tsx
+import { useLoaderData } from "expo-router"
+import type { loader } from "@/app/index"
+
+export function Posts() {
+  const posts = useLoaderData<typeof loader>()
+  return (
+    // Expo's pages don't scroll by themselves. The space at the top is for a new project's menu.
+    <main style={{ flex: 1, overflowY: "auto", padding: "80px 20px 20px" }}>
+      {posts.map((post) => (
+        <article key={post.id}>
+          <h1>{post.title}</h1>
+          <div dangerouslySetInnerHTML={{ __html: post.body }} />
+        </article>
+      ))}
+    </main>
+  )
+}
+```
+
+The [HTML](/guides/content-modelling#read-html-markdown-or-plain-text) has its text and attributes escaped, so it can go into the page as it is. Its pictures are up to 1,600 pixels wide and its code lines can be long, so keep both inside the page, at the end of `src/global.css`:
+
+```css src/global.css
+article img {
+  max-width: 100%;
+  height: auto;
+}
+
+article pre {
+  overflow-x: auto;
+}
+```
+
+Stop `npx expo start` and start it again, so that it finds the new file, then press `w` to open the website.
+
+Expo leaves the loader and the SDK's client out of what browsers and phones download. To check that for your key, export the project and search the result, which should print nothing:
+
+```bash
+npx expo export
+grep -rl nohead_pk_ dist
+```
+
+## Send something back
+
+For a form, a comment or a question from the app, add a `POST` route that checks what it was sent and creates a record:
+
+- **Use a second key,** with **Published records only** off and **Write and publish records** as its only scope, in a variable of its own. A key that writes stays on the server, never in an app.
+- **Records start unpublished,** so your team can read them in the web app before anyone else does.
+- **Have the app make an ID** for each thing it sends, and pass it on as the [idempotency key](/sdks/overview#retries-and-idempotency). If the connection drops and the app sends it again within a day, there's still one record.
+- **Limit how often** one person can send, since the route is open to anyone who finds it.
+
+## Deploy
+
+`npx expo export --platform web` puts the website and the API routes in `dist`. [Expo Hosting](https://docs.expo.dev/eas/hosting/get-started/) runs them, as do [other hosts](https://docs.expo.dev/router/web/server-runtime/#hosting-on-third-party-services). Set `NOHEAD_API_KEY` on the host. On Expo Hosting, that's an [environment variable](https://docs.expo.dev/eas/environment-variables/usage/) with the visibility **Sensitive** (its servers can't use a **Secret** one), and `eas deploy --environment production --prod` sends it along and puts the site at its production address. Without `--prod`, a deployment gets a preview address of its own.
+
+Then tell the app where the server is before you build it for the stores, by giving the `expo-router` plugin in app.json its address:
+
+```json app.json
+{
+  "expo": {
+    "plugins": [["expo-router", { "origin": "https://www.example.com" }]]
+  }
+}
+```
+
+Content changes need no new version of the app, since it reads them from your server.
+
+## Next steps
+
+- [Reading content](/guides/reading-content) has filters, sorting and pages, for a list that grows.
+- [Public search](/guides/public-search) is search as you type that calls Nohead straight from the app, with a token made for it.
+- [Webhooks](/guides/webhooks) tell your server when something is published, to clear a cache or send a notification.

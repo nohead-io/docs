@@ -63,7 +63,8 @@
               "guides/images",
               "guides/api-search",
               "guides/public-search",
-              "guides/webhooks"
+              "guides/webhooks",
+              "guides/expo"
             ]
           },
           {
