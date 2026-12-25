@@ -30,7 +30,7 @@ These field keys are reserved, for records' own attributes and a few kept for la
 | --- | --- | --- |
 | `text` | A string, up to 10,000 characters | `min_length`, `max_length`, `format`, `unique` (see [Formats and unique values](#formats-and-unique-values)) |
 | `long_text` | A string, up to 100,000 characters | `min_length`, `max_length` |
-| `rich_text` | A ProseMirror document, `{"type": "doc", "content": [...]}`, which can show [images](#images-in-rich-text) of the project's assets, up to 1,000,000 bytes. Write it as Markdown or as the document; read it as the document, HTML or Markdown ([Rich text](#rich-text)) | `min_length`, `max_length`, counted on its text ([Length limits](#length-limits)) |
+| `rich_text` | A ProseMirror document, `{"type": "doc", "content": [...]}`, which can show the project's [images and videos](#images-and-videos-in-rich-text), up to 1,000,000 bytes. Write it as Markdown or as the document; read it as the document, HTML or Markdown ([Rich text](#rich-text)) | `min_length`, `max_length`, counted on its text ([Length limits](#length-limits)) |
 | `integer` | A whole number within ±9,007,199,254,740,991, which every JSON client represents exactly | `min`, `max`, `unique` |
 | `decimal` | A number | `min`, `max` |
 | `date` | A calendar date, `2026-10-09`, returned exactly as written. With `include_time`, a moment: ISO 8601 with an offset, stored in UTC | `include_time`, `time_zone` (see [Dates](#dates)) |
@@ -90,13 +90,13 @@ curl -X PATCH "https://api.nohead.io/v1/records/rec_01J9ZQ3F8X5W2K7M4N6P0R1S2T" 
   -d '{"data": {"body": "## Getting there\n\nTake the **8:15** ferry, then walk.\n\n| Day | Ferry |\n| --- | --- |\n| Mon | 8:15 |"}}'
 ```
 
-What the vocabulary below can't hold is converted as closely as it can be: headings below `###` become `###`, task list items plain items, and footnotes and raw HTML their text. Images are the project's assets, written `![alt](ast_...)` or with an asset's `image_url`; any other image is refused (`invalid_format`). There is no HTML input: convert HTML to Markdown first.
+What the vocabulary below can't hold is converted as closely as it can be: headings below `###` become `###`, task list items plain items, and footnotes and raw HTML their text. Images and videos are the project's assets, both written `![alt](ast_...)` or with an asset's `image_url` or `media_url`: the asset's type decides which it becomes. An image from anywhere else is refused (`invalid_format`). There is no HTML input: convert HTML to Markdown first.
 
 ### The document
 
 A document uses the web editor's nodes and marks, and nothing else, so whatever is stored edits in the web app and renders:
 
-- **Blocks:** `paragraph`, `heading` (`level` 1 to 3), `blockquote`, `bulletList` and `orderedList` (`start`, `type`) of `listItem` (each starting with a paragraph), `codeBlock` (`language`), `horizontalRule`, `table` of `tableRow` of `tableHeader` and `tableCell` (`colspan`, `rowspan`, `colwidth`, `align`), and [images](#images-in-rich-text). Any block can have a `dir` (`auto`, `ltr` or `rtl`).
+- **Blocks:** `paragraph`, `heading` (`level` 1 to 3), `blockquote`, `bulletList` and `orderedList` (`start`, `type`) of `listItem` (each starting with a paragraph), `codeBlock` (`language`), `horizontalRule`, `table` of `tableRow` of `tableHeader` and `tableCell` (`colspan`, `rowspan`, `colwidth`, `align`), and [images and videos](#images-and-videos-in-rich-text). Any block can have a `dir` (`auto`, `ltr` or `rtl`).
 - **Inline:** `text` and `hardBreak`.
 - **Marks on text:** `bold`, `italic`, `strike`, `underline`, `code` (with a link at most, as in ``[`expand`](https://…)``) and `link` (`href`, and optionally `title`, `target`, `rel` and `class`, which Tiptap adds).
 
@@ -104,11 +104,11 @@ Another editor's names are refused with `invalid_format`, naming ours where one 
 
 ### Length limits
 
-A rich text field's `min_length` and `max_length` count its text as a reader reads it: its characters, and a line break between blocks and for each hard break. Markup, Markdown syntax and images don't count, so `**Hello** world` is 11 characters, however it's written. A value over the limit is refused with `too_long`, one under it with `too_short`; an empty value has no length to check, so make the field required to ask for one.
+A rich text field's `min_length` and `max_length` count its text as a reader reads it: its characters, and a line break between blocks and for each hard break. Markup, Markdown syntax, images and videos don't count, so `**Hello** world` is 11 characters, however it's written. A value over the limit is refused with `too_long`, one under it with `too_short`; an empty value has no length to check, so make the field required to ask for one.
 
-### Images in rich text
+### Images and videos in rich text
 
-An image in a rich text document is one of the project's assets, by ID, with its alt text:
+An image or a video in a rich text document is one of the project's assets, by ID, with an `alt` that says what it shows:
 
 ```json
 {
@@ -124,17 +124,25 @@ An image in a rich text document is one of the project's assets, by ID, with its
         "asset_id": "ast_01J9ZQ3F8X5W2K7M4N6P0R1S2T",
         "alt": "A red sky over the sea"
       }
+    },
+    {
+      "type": "video",
+      "attrs": {
+        "asset_id": "ast_01J9ZQ5K1B7C3D9E2F4G6H8J0M",
+        "alt": "The ferry coming in past the lighthouse"
+      }
     }
   ]
 }
 ```
 
-- Images go between the document's blocks, not inside a list, a quote or a table. In Markdown, an image inside one moves to after it.
-- A newly added image must be an uploaded JPEG, PNG, GIF, WebP, AVIF or SVG of the project; anything else is refused (`invalid_reference`, `type_not_accepted`). An image already in a document stays when its asset is deleted later.
-- A document holds at most 100 images (`too_many_images`). For more, an asset field with **multiple** on suits a gallery better.
+- Images and videos go between the document's blocks, not inside a list, a quote or a table. In Markdown, one inside a list, quote or table moves to after it.
+- A newly added image must be an uploaded JPEG, PNG, GIF, WebP, AVIF or SVG of the project, and a video an uploaded MP4, M4V, QuickTime (MOV) or WebM; anything else is refused (`invalid_reference`, `type_not_accepted`), and so is a video in an `image` node or an image in a `video` one. Those already in a document stay when their asset is deleted later.
+- H.264 MP4 and WebM play in every current browser, but a MOV may not: see [Video, audio and other files](/guides/images#video-audio-and-other-files).
+- A document holds at most 100 images and videos together (`too_many_assets`). For more, an asset field with **multiple** on suits a gallery better.
 - `alt` is up to 1,000 characters, and search matches it.
 
-In the web app, the editor's **Image** button chooses an asset or uploads one, and images can be pasted or dropped in.
+In the web app, the editor's **Image or video** button chooses an asset or uploads one, and both can be pasted or dropped in.
 
 ### Read HTML, Markdown or plain text
 
@@ -167,24 +175,63 @@ puts post.data["body"]
 
 </CodeGroup>
 
-- **HTML** is a fragment of the elements above (`p`, `h1`–`h3`, `ul`, `ol`, `table`, `pre`, `a`, `strong` and so on), with every text and attribute escaped, to put in a page as it is. As in rendered Markdown, a table cell that is one paragraph is its text, without a `<p>`, and so is a list item, unless an item in its list holds more than one block. Images are WebP renditions at most 1,600 pixels wide with their `width` and `height` (an SVG as itself); one whose asset was deleted is left out.
-- **Markdown** reads back as the same document, so an agent or script can read it, change it and write it back. Markdown has no underline or merged table cells, so those are lost on the way, and a URL that is plain text comes back as a link. Images are written with their `image_url`.
-- **Plain text** (`text`) is the words without markup, for excerpts, meta descriptions and one-line previews: each block, list item and table cell on a line of its own, and a hard break a line break. Images are left out, alt text too. It's the text a field's `min_length` and `max_length` count. Edit with Markdown or the document: plain text written back loses its formatting and images.
-- Images come with their URLs, so they need no `expand`, and no `assets:read`. Records embedded with `expand` read the same way.
+- **HTML** is a fragment of the elements above (`p`, `h1`–`h3`, `ul`, `ol`, `table`, `pre`, `a`, `strong` and so on), with every text and attribute escaped, to put in a page as it is. As in rendered Markdown, a table cell that is one paragraph is its text, without a `<p>`, and so is a list item, unless an item in its list holds more than one block. Images are WebP renditions at most 1,600 pixels wide with their `width` and `height` (an SVG as itself). Videos are a `<video>` with controls, with a `width` and `height` too when they're known, scaled the same way ([Videos on your site](#videos-on-your-site)). One whose asset was deleted is left out.
+- **Markdown** reads back as the same document, so an agent or script can read it, change it and write it back. Markdown has no underline or merged table cells, so those are lost on the way, and a URL that is plain text comes back as a link. Images and videos are both written `![alt](url)`, with their `image_url` or `media_url`, or with the asset's ID once it's deleted.
+- **Plain text** (`text`) is the words without markup, for excerpts, meta descriptions and one-line previews: each block, list item and table cell on a line of its own, and a hard break a line break. Images and videos are left out, alt text too. It's the text a field's `min_length` and `max_length` count. Edit with Markdown or the document: plain text written back loses its formatting, images and videos.
+- Images and videos come with their URLs, which are open, so they need no `expand`, and no `assets:read`. Records embedded with `expand` read the same way.
 - Record history and webhook payloads keep documents.
 
 <Warning>
   A string written to a rich text field is read as Markdown. Write back Markdown or the document, never the HTML: its tags would be kept as text.
 </Warning>
 
-To render documents yourself, expand the field instead, which needs the key's `assets:read` scope: `expanded` then lists the assets its images show, in order, with their dimensions and `image_url`. Write the size your page needs into each image's URL ([Images](/guides/images)), with no further request:
+To render documents yourself, expand the field instead, which needs the key's `assets:read` scope: `expanded` then lists the images and videos it shows, in order, with their dimensions and their `image_url` or `media_url`. Write the size your page needs into each image's URL ([Images](/guides/images)), with no further request:
 
 ```bash
 curl "https://api.nohead.io/v1/collections/blog-posts/records?expand=body" \
   -H "Authorization: Bearer $NOHEAD_API_KEY"
 ```
 
-A published-only key can read the images that published records show, and nothing of unpublished ones. Alt text is plain text: escape it when you render it, as you would any value.
+A published-only key can read the images and videos that published records show, and nothing of unpublished ones. Alt text is plain text: escape it when you render it, as you would any value.
+
+### Videos on your site
+
+In HTML, a video is up to 1,600 pixels wide, as images are, so keep it inside the page with CSS:
+
+```css
+video {
+  max-width: 100%;
+  height: auto;
+}
+```
+
+A site with a Content-Security-Policy has to allow the hosts the files come from: `img-src https://images.nohead.io` for images and `media-src https://media.nohead.io` for videos. If it sanitises the HTML, let `<video>` through; where one is removed, the link to the video inside it may be all that's left.
+
+In Markdown, a video is written as an image, so an ordinary renderer makes it an `<img>`, which most browsers can't play. Read HTML instead, or have the renderer make a player of each image on the media host. With [react-markdown](https://github.com/remarkjs/react-markdown):
+
+```tsx
+import Markdown from "react-markdown"
+
+export function Body({ markdown }: { markdown: string }) {
+  return (
+    <Markdown
+      components={{
+        img: ({ src, alt }) =>
+          typeof src === "string" && src.startsWith("https://media.nohead.io/") ? (
+            // #t=0.001 makes Safari show the first frame before the video plays.
+            <video src={`${src}#t=0.001`} controls playsInline preload="metadata" aria-label={alt || undefined} />
+          ) : (
+            <img src={src} alt={alt} />
+          ),
+      }}
+    >
+      {markdown}
+    </Markdown>
+  )
+}
+```
+
+A video with speech needs captions in its picture or a transcript in the text. Its `alt` is neither: it only says what the video shows.
 
 ## Relations and assets
 
