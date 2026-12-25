@@ -58,7 +58,7 @@ for (const hit of results[0].hits) console.log(hit.data.title)
 Hits look like records:
 
 - `id` (`rec_…`), and `published_at`, `created_at` and `updated_at` as Unix seconds; `published_at` can be filtered and sorted on, such as `filter: "published_at > 1767225600"` for posts published since 2026
-- field values under `data`, by field key: dates as Unix seconds, rich text as plain text, JSON as a string, assets and relations as IDs
+- field values under `data`, by field key: dates as Unix seconds, rich text as plain text (here with the `alt` of its images and videos), JSON as a string, assets and relations as IDs
 - `expanded`: what asset and relation fields return of the assets and related records they point at, by their `returned` setting ([below](#images-and-related-records))
 
 Hits hold the fields their collection returns, which is all of them unless you leave some out ([`returned`](/guides/content-modelling#search-options)).

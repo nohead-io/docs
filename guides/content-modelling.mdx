@@ -96,7 +96,7 @@ What the vocabulary below can't hold is converted as closely as it can be: headi
 
 A document uses the web editor's nodes and marks, and nothing else, so whatever is stored edits in the web app and renders:
 
-- **Blocks:** `paragraph`, `heading` (`level` 1 to 3), `blockquote`, `bulletList` and `orderedList` (`start`, `type`) of `listItem` (each starting with a paragraph), `codeBlock` (`language`), `horizontalRule`, `table` of `tableRow` of `tableHeader` and `tableCell` (`colspan`, `rowspan`, `colwidth`, `align`), and [images and videos](#images-in-rich-text). Any block can have a `dir` (`auto`, `ltr` or `rtl`).
+- **Blocks:** `paragraph`, `heading` (`level` 1 to 3), `blockquote`, `bulletList` and `orderedList` (`start`, `type`) of `listItem` (each starting with a paragraph), `codeBlock` (`language`), `horizontalRule`, `table` of `tableRow` of `tableHeader` and `tableCell` (`colspan`, `rowspan`, `colwidth`, `align`), and [images and videos](#images-in-rich-text). Any block but an image or a video can have a `dir` (`auto`, `ltr` or `rtl`).
 - **Inline:** `text` and `hardBreak`.
 - **Marks on text:** `bold`, `italic`, `strike`, `underline`, `code` (with a link at most, as in ``[`expand`](https://…)``) and `link` (`href`, and optionally `title`, `target`, `rel` and `class`, which Tiptap adds).
 
