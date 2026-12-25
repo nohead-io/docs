@@ -228,8 +228,9 @@ export function Body({ markdown }: { markdown: string }) {
               controls
               playsInline
               preload="metadata"
-              loading="lazy"
               aria-label={alt || undefined}
+              // Spread, as React's types don't have it for a video.
+              {...{ loading: "lazy" }}
             />
           ) : (
             <img src={src} alt={alt} />
