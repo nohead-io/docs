@@ -64,9 +64,6 @@ export interface Picture {
 
 export interface Video {
   media_url: string
-  /** Null when the video's size isn't known. */
-  width: number | null
-  height: number | null
   alt: string
 }
 
@@ -110,8 +107,8 @@ function picture(asset: Asset | null): Picture | null {
   return { image_url, width, height, alt: alt ?? "" }
 }
 
-function video({ media_url, width, height, alt }: Asset): Video | null {
-  return media_url ? { media_url, width, height, alt: alt ?? "" } : null
+function video({ media_url, alt }: Asset): Video | null {
+  return media_url ? { media_url, alt: alt ?? "" } : null
 }
 
 function byId<T>(assets: Asset[] = [], read: (asset: Asset) => T | null): Record<string, T> {
@@ -197,7 +194,7 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
       )
     case "image": {
       const picture = media.pictures[node.attrs?.asset_id ?? ""]
-      const alt = node.attrs?.alt || picture?.alt
+      const alt = node.attrs?.alt ?? picture?.alt
       return picture ? (
         <Image
           source={imageUrl(picture, { width: 1200, format: "webp" })}
@@ -211,7 +208,7 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
       // A server that isn't updated yet sends no videos.
       const video = media.videos?.[node.attrs?.asset_id ?? ""]
       return video ? (
-        <VideoBlock key={video.media_url} video={video} alt={node.attrs?.alt || video.alt} />
+        <VideoBlock key={video.media_url} video={video} alt={node.attrs?.alt ?? video.alt} />
       ) : null
     }
     case "horizontalRule":
@@ -237,18 +234,11 @@ const CANNOT_PLAY =
 /** A button that opens the player: a player starts to download its video as soon as it's made. */
 function VideoBlock({ video, alt }: { video: Video; alt: string }) {
   const [playing, setPlaying] = useState(false)
-  const aspectRatio = video.width && video.height ? video.width / video.height : 16 / 9
   const close = () => setPlaying(false)
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setPlaying(true)}
-        style={[styles.video, { aspectRatio }]}
-      >
-        <Text numberOfLines={4} style={styles.videoText}>
-          {alt ? `Play video: ${alt}` : "Play video"}
-        </Text>
+      <Pressable accessibilityRole="button" onPress={() => setPlaying(true)} style={styles.video}>
+        <Text style={styles.videoText}>{alt ? `Play video: ${alt}` : "Play video"}</Text>
       </Pressable>
       <Modal
         visible={playing}
@@ -324,7 +314,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   quote: { borderLeftWidth: 3, paddingLeft: 12 },
   rule: { borderTopWidth: 1 },
-  video: { width: "100%", justifyContent: "center", backgroundColor: "#000" },
+  video: { width: "100%", minHeight: 200, justifyContent: "center", backgroundColor: "#000" },
   videoText: { padding: 16, color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center" },
   player: { flex: 1, backgroundColor: "#000" },
   close: { alignSelf: "flex-end" },

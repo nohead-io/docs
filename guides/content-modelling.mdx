@@ -223,7 +223,14 @@ export function Body({ markdown }: { markdown: string }) {
           if (typeof src !== "string" || src.startsWith("ast_")) return null
           return src.startsWith("https://media.nohead.io/") ? (
             // #t=0.001 makes Safari show the first frame before the video plays.
-            <video src={`${src}#t=0.001`} controls playsInline preload="metadata" aria-label={alt || undefined} />
+            <video
+              src={`${src}#t=0.001`}
+              controls
+              playsInline
+              preload="metadata"
+              loading="lazy"
+              aria-label={alt || undefined}
+            />
           ) : (
             <img src={src} alt={alt} />
           )
