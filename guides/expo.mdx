@@ -133,8 +133,8 @@ import { imageUrl } from "@nohead/sdk/images"
 import { Image } from "expo-image"
 import { useTheme } from "expo-router"
 import { useVideoPlayer, VideoView } from "expo-video"
-import type { ReactNode } from "react"
-import { Linking, ScrollView, StyleSheet, Text, View } from "react-native"
+import { type ReactNode, useState } from "react"
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import type { Post, RichTextNode, Video } from "@/app/api/posts+api"
 
 /** Your website, for links in rich text that are relative, such as `/about`. */
@@ -201,7 +201,7 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
     case "video": {
       const video = media[node.attrs?.asset_id ?? ""]
       return video && "media_url" in video ? (
-        <Player video={video} alt={node.attrs?.alt || video.alt} />
+        <VideoBlock video={video} alt={node.attrs?.alt || video.alt} />
       ) : null
     }
     case "horizontalRule":
@@ -221,16 +221,29 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
   }
 }
 
-function Player({ video, alt }: { video: Video; alt: string }) {
-  const player = useVideoPlayer(video.media_url)
+/** A button until it's pressed: a player starts to download its video as soon as it's made. */
+function VideoBlock({ video, alt }: { video: Video; alt: string }) {
+  const [pressed, setPressed] = useState(false)
+  const aspectRatio = video.width && video.height ? video.width / video.height : 16 / 9
   return (
-    <VideoView
-      player={player}
-      // Not `accessible`, which would hide the player's controls from screen readers.
-      accessibilityLabel={alt}
-      style={{ width: "100%", aspectRatio: video.width && video.height ? video.width / video.height : 16 / 9 }}
-    />
+    <View style={[styles.video, { aspectRatio }]}>
+      {pressed ? (
+        <Player url={video.media_url} alt={alt} />
+      ) : (
+        <Pressable accessibilityRole="button" onPress={() => setPressed(true)} style={styles.play}>
+          <Text numberOfLines={4} style={styles.playText}>
+            {alt ? `Play video: ${alt}` : "Play video"}
+          </Text>
+        </Pressable>
+      )}
+    </View>
   )
+}
+
+function Player({ url, alt }: { url: string; alt: string }) {
+  const player = useVideoPlayer(url, (player) => player.play())
+  // Not `accessible`, which would hide the player's controls from screen readers.
+  return <VideoView player={player} accessibilityLabel={alt} style={styles.fill} />
 }
 
 async function open(href: string) {
@@ -273,6 +286,9 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   quote: { borderLeftWidth: 3, paddingLeft: 12 },
   rule: { borderTopWidth: 1 },
+  video: { width: "100%", backgroundColor: "#000" },
+  play: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
+  playText: { color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center" },
   bold: { fontWeight: "700" },
   italic: { fontStyle: "italic" },
   underline: { textDecorationLine: "underline" },
@@ -298,7 +314,7 @@ import type { Post } from "@/app/api/posts+api"
 import { RichText } from "@/components/rich-text"
 
 /** Change the number when `Post` changes shape: a new version of the app can't use an old copy. */
-const KEY = "posts-1"
+const KEY = "posts-2"
 
 function usePosts() {
   // What the phone kept last time, so there's something to show at once.
