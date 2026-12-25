@@ -208,7 +208,8 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
       ) : null
     }
     case "video": {
-      const video = media.videos[node.attrs?.asset_id ?? ""]
+      // A server that isn't updated yet sends no videos.
+      const video = media.videos?.[node.attrs?.asset_id ?? ""]
       return video ? (
         <VideoBlock key={video.media_url} video={video} alt={node.attrs?.alt || video.alt} />
       ) : null
