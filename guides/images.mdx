@@ -96,6 +96,6 @@ Every asset also has a `file_url` once its upload completes, which downloads the
 <a href={asset.file_url}>Download {asset.filename}</a>
 ```
 
-- Video and audio play as uploaded, with seeking. MP4, QuickTime, M4A, 3GP, WebM, Matroska, MP3, AAC, FLAC, WAV and Ogg files get a `media_url`; other types only download. Browsers play MP4 (H.264 with AAC audio), MP3, AAC and WAV everywhere, so prefer those. WebM depends on what is in it: with AV1 video, it doesn't play in Safari on devices without an AV1 decoder. A MOV, or an MP4 with HEVC video, which iPhones record by default, may not play in every browser. Each file must fit your plan's upload limit.
+- Video and audio play as uploaded, with seeking. MP4, M4V, QuickTime, M4A, 3GP, WebM, Matroska, MP3, AAC, FLAC, WAV and Ogg files get a `media_url`; other types only download. Browsers play MP4 (H.264 with AAC audio), MP3, AAC and WAV everywhere, so prefer those. WebM depends on what is in it: with AV1 video, it doesn't play in Safari on devices without an AV1 decoder. A MOV, or an MP4 with HEVC video, which iPhones record by default, may not play in every browser. Each file must fit your plan's upload limit.
 - A file uploaded as one of those types must be one: completing an upload whose content doesn't match its declared type fails, as it does for images.
 - Rich text can show videos too, between its blocks: see [Images and videos in rich text](/guides/content-modelling#images-and-videos-in-rich-text).

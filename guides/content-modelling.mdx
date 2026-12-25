@@ -185,7 +185,7 @@ puts post.data["body"]
   A string written to a rich text field is read as Markdown. Write back Markdown or the document, never the HTML: its tags would be kept as text.
 </Warning>
 
-To render documents yourself, expand the field instead, which needs the key's `assets:read` scope: `expanded` then lists the images and videos it shows, in order, with their dimensions and their `image_url` or `media_url`. Write the size your page needs into each image's URL ([Images](/guides/images)), with no further request:
+To render documents yourself, expand the field instead, which needs the key's `assets:read` scope: `expanded` then lists the assets of its images and videos, in order, with their dimensions and their `image_url` or `media_url`. Write the size your page needs into each image's URL ([Images](/guides/images)), with no further request:
 
 ```bash
 curl "https://api.nohead.io/v1/collections/blog-posts/records?expand=body" \

@@ -130,11 +130,13 @@ A phone has no HTML, so the app reads rich text as [the document](/guides/conten
 
 ```tsx src/components/rich-text.tsx
 import { imageUrl } from "@nohead/sdk/images"
+import { useEvent } from "expo"
 import { Image } from "expo-image"
 import { useTheme } from "expo-router"
 import { useVideoPlayer, VideoView } from "expo-video"
 import { type ReactNode, useState } from "react"
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 import type { Post, RichTextNode, Video } from "@/app/api/posts+api"
 
 /** Your website, for links in rich text that are relative, such as `/about`. */
@@ -201,7 +203,7 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
     case "video": {
       const video = media[node.attrs?.asset_id ?? ""]
       return video && "media_url" in video ? (
-        <VideoBlock video={video} alt={node.attrs?.alt || video.alt} />
+        <VideoBlock key={video.media_url} video={video} alt={node.attrs?.alt || video.alt} />
       ) : null
     }
     case "horizontalRule":
@@ -221,29 +223,52 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
   }
 }
 
-/** A button until it's pressed: a player starts to download its video as soon as it's made. */
+/** A button that opens the player: a player starts to download its video as soon as it's made. */
 function VideoBlock({ video, alt }: { video: Video; alt: string }) {
-  const [pressed, setPressed] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const aspectRatio = video.width && video.height ? video.width / video.height : 16 / 9
+  const close = () => setPlaying(false)
   return (
-    <View style={[styles.video, { aspectRatio }]}>
-      {pressed ? (
-        <Player url={video.media_url} alt={alt} />
-      ) : (
-        <Pressable accessibilityRole="button" onPress={() => setPressed(true)} style={styles.play}>
-          <Text numberOfLines={4} style={styles.playText}>
-            {alt ? `Play video: ${alt}` : "Play video"}
-          </Text>
-        </Pressable>
-      )}
-    </View>
+    <>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setPlaying(true)}
+        style={[styles.video, { aspectRatio }]}
+      >
+        <Text numberOfLines={4} style={styles.videoText}>
+          {alt ? `Play video: ${alt}` : "Play video"}
+        </Text>
+      </Pressable>
+      <Modal
+        visible={playing}
+        onRequestClose={close}
+        animationType="slide"
+        supportedOrientations={["portrait", "landscape"]}
+      >
+        <Player url={video.media_url} alt={alt} onClose={close} />
+      </Modal>
+    </>
   )
 }
 
-function Player({ url, alt }: { url: string; alt: string }) {
+function Player({ url, alt, onClose }: { url: string; alt: string; onClose: () => void }) {
   const player = useVideoPlayer(url, (player) => player.play())
-  // Not `accessible`, which would hide the player's controls from screen readers.
-  return <VideoView player={player} accessibilityLabel={alt} style={styles.fill} />
+  const { status } = useEvent(player, "statusChange", { status: player.status })
+  return (
+    <SafeAreaView style={styles.player}>
+      <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}>
+        <Text style={styles.videoText}>Close</Text>
+      </Pressable>
+      {status === "error" ? (
+        <Text accessibilityRole="alert" style={styles.videoText}>
+          The video can't be loaded. Close it and try again.
+        </Text>
+      ) : (
+        // Not `accessible`, which would hide the player's controls from screen readers.
+        <VideoView player={player} accessibilityLabel={alt} style={styles.fill} />
+      )}
+    </SafeAreaView>
+  )
 }
 
 async function open(href: string) {
@@ -286,9 +311,10 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   quote: { borderLeftWidth: 3, paddingLeft: 12 },
   rule: { borderTopWidth: 1 },
-  video: { width: "100%", backgroundColor: "#000" },
-  play: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
-  playText: { color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center" },
+  video: { width: "100%", justifyContent: "center", backgroundColor: "#000" },
+  videoText: { padding: 16, color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center" },
+  player: { flex: 1, backgroundColor: "#000" },
+  close: { alignSelf: "flex-end" },
   bold: { fontWeight: "700" },
   italic: { fontStyle: "italic" },
   underline: { textDecorationLine: "underline" },
@@ -414,7 +440,7 @@ Press `i` or `a` where `npx expo start` runs to open the app in a simulator or a
 Import it in a component, as here, and not in a file in `src/app`: Expo's development server puts all of those into the website, where `expo-sqlite` needs [settings of its own](https://docs.expo.dev/versions/latest/sdk/sqlite/#web-setup).
 
 - **Pictures** the reader has seen come from `expo-image`'s own cache on the phone. To have the others too, call `Image.prefetch` with their URLs after a refresh. The phone may empty that cache, so for pictures that have to be there, download them with [`expo-file-system`](https://docs.expo.dev/versions/latest/sdk/filesystem/) into the app's documents.
-- **Videos** play from the network, so they need a connection.
+- **Videos** play from the network. Without a connection, the player says that the video can't be loaded.
 - **Hundreds of posts** are better kept as rows in [`expo-sqlite`](https://docs.expo.dev/versions/latest/sdk/sqlite/) than as one value.
 - **To refresh when the app comes back** to the front, call `refresh` from an [`AppState`](https://reactnative.dev/docs/appstate) listener as well.
 

@@ -69,7 +69,7 @@ Sort by `created_at` (the default, newest first), `updated_at`, `published_at` (
 
 ## Embed related records and assets
 
-Records store only the IDs of related records and assets. To get them in the same response, pass `expand` with up to five relation, asset or rich text field keys (for rich text, the images and videos it shows). Embedding needs permission to read what is embedded: `records:read` for relations, and `assets:read` for asset and rich text fields (`403` otherwise).
+Records store only the IDs of related records and assets. To get them in the same response, pass `expand` with up to five relation, asset or rich text field keys (for rich text, the assets of its images and videos). Embedding needs permission to read what is embedded: `records:read` for relations, and `assets:read` for asset and rich text fields (`403` otherwise).
 
 ```bash
 curl "https://api.nohead.io/v1/collections/blog-posts/records?expand=author,cover_image" \
