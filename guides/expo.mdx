@@ -472,7 +472,11 @@ article img {
 
 article video {
   width: 100%;
+  height: auto;
   max-height: 80vh;
+}
+
+article video:not([width]) {
   aspect-ratio: auto 16 / 9;
 }
 
