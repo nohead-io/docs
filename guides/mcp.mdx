@@ -147,7 +147,7 @@ An upload takes [the same three requests as over HTTP](/guides/assets#over-http)
 
 The second step needs an agent that can make HTTP requests, such as a coding agent with a shell: an agent with only the MCP server's tools can't upload this way.
 
-A ready asset's `id` (`ast_…`) is then the value of an asset field, set with `update_record` (`"data": {"cover": "ast_…"}`, or a list of IDs with **multiple** on), or an image in rich text, `![alt](ast_…)`. `get_schema` shows which fields are asset fields and the types they accept.
+A ready asset's `id` (`ast_…`) is then the value of an asset field, set with `update_record` (`"data": {"cover": "ast_…"}`, or a list of IDs with **multiple** on), or an image or a video in rich text, `![alt](ast_…)` for both. `get_schema` shows which fields are asset fields and the types they accept.
 
 Before deleting an asset, an agent with `records:read` too checks [where it is used](/guides/assets#where-an-asset-is-used) with `get_asset_usage`: how many records use it in their content or pending draft (`records`), how many published ones show it (`published`), and the 10 most recently updated, with the fields that use it. Deleted records and record history don't count. An asset with `records` 0 is unused, so an agent asked to clean up unused images can tell which to delete.
 

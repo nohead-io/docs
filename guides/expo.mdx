@@ -25,7 +25,7 @@ Then create the app, with the SDK and the packages this guide uses:
 npx create-expo-app@latest my-app
 cd my-app
 npm install @nohead/sdk
-npx expo install expo-image expo-server expo-sqlite
+npx expo install expo-image expo-server expo-sqlite expo-video
 ```
 
 Put the key in a file named `.env.local`, which the new project's `.gitignore` leaves out of git:
@@ -62,13 +62,19 @@ export interface Picture {
   alt: string
 }
 
+export interface Video {
+  media_url: string
+  alt: string
+}
+
 export interface Post {
   id: string
   title: string
   body: RichTextNode | null
   cover: Picture | null
-  /** The pictures in the body, by asset ID. */
+  /** The pictures and the videos in the body, by asset ID. */
   pictures: Record<string, Picture>
+  videos: Record<string, Video>
 }
 
 const nohead = new Nohead({ timeout: 10_000, maxRetries: 0 }) // reads NOHEAD_API_KEY
@@ -85,12 +91,8 @@ export async function GET() {
       title: data.title,
       body: data.body,
       cover: picture(expanded.cover_image),
-      pictures: Object.fromEntries(
-        (expanded.body ?? []).flatMap((asset) => {
-          const found = picture(asset)
-          return found ? [[asset.id, found]] : []
-        })
-      ),
+      pictures: byId(expanded.body, picture),
+      videos: byId(expanded.body, video),
     }))
     return Response.json(posts, { headers: { "Cache-Control": "public, max-age=60" } })
   } catch (error) {
@@ -104,9 +106,22 @@ function picture(asset: Asset | null): Picture | null {
   const { image_url, width, height, alt } = asset
   return { image_url, width, height, alt: alt ?? "" }
 }
+
+function video({ media_url, alt }: Asset): Video | null {
+  return media_url ? { media_url, alt: alt ?? "" } : null
+}
+
+function byId<T>(assets: Asset[] = [], read: (asset: Asset) => T | null): Record<string, T> {
+  return Object.fromEntries(
+    assets.flatMap((asset) => {
+      const found = read(asset)
+      return found ? [[asset.id, found]] : []
+    })
+  )
+}
 ```
 
-- `expand` brings the cover and the pictures in the body along, so the app needs one request for everything. [Reading content](/guides/reading-content#embed-related-records-and-assets) explains it.
+- `expand` brings the cover and the body's pictures and videos along, so the app needs one request for everything. [Reading content](/guides/reading-content#embed-related-records-and-assets) explains it.
 - `Cache-Control` lets the phone, and a host that caches answers, reuse one for a minute. A refresh then shows a published change within about a minute.
 - The `catch` matters. An error from the SDK carries the API's status and message, which are for you and not for your readers, so log it and answer in your own words.
 
@@ -120,30 +135,32 @@ A phone has no HTML, so the app reads rich text as [the document](/guides/conten
 import { imageUrl } from "@nohead/sdk/images"
 import { Image } from "expo-image"
 import { useTheme } from "expo-router"
-import type { ReactNode } from "react"
-import { Linking, ScrollView, StyleSheet, Text, View } from "react-native"
-import type { Picture, RichTextNode } from "@/app/api/posts+api"
+import { useVideoPlayer, VideoView } from "expo-video"
+import { type ReactNode, useState } from "react"
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import type { Post, RichTextNode, Video } from "@/app/api/posts+api"
 
 /** Your website, for links in rich text that are relative, such as `/about`. */
 const SITE = "https://www.example.com"
 
-type Pictures = Record<string, Picture>
+/** Where the body's pictures and videos are: the post. */
+type Media = Pick<Post, "pictures" | "videos">
 
-export function RichText({ nodes = [], pictures }: { nodes?: RichTextNode[]; pictures: Pictures }) {
+export function RichText({ nodes = [], media }: { nodes?: RichTextNode[]; media: Media }) {
   return (
     <View style={styles.blocks}>
       {nodes.map((node, i) => (
-        <Block key={i} node={node} pictures={pictures} />
+        <Block key={i} node={node} media={media} />
       ))}
     </View>
   )
 }
 
-function Block({ node, pictures }: { node: RichTextNode; pictures: Pictures }) {
+function Block({ node, media }: { node: RichTextNode; media: Media }) {
   const { colors } = useTheme()
   const text = { color: colors.text }
   const line = { borderColor: colors.text }
-  const inside = <RichText nodes={node.content} pictures={pictures} />
+  const inside = <RichText nodes={node.content} media={media} />
   switch (node.type) {
     case "paragraph":
       return <Text style={[styles.text, text]}>{inline(node.content)}</Text>
@@ -161,7 +178,7 @@ function Block({ node, pictures }: { node: RichTextNode; pictures: Pictures }) {
             {node.type === "orderedList" ? `${(node.attrs?.start ?? 1) + i}.` : "•"}
           </Text>
           <View style={styles.fill}>
-            <RichText nodes={item.content} pictures={pictures} />
+            <RichText nodes={item.content} media={media} />
           </View>
         </View>
       ))
@@ -174,7 +191,7 @@ function Block({ node, pictures }: { node: RichTextNode; pictures: Pictures }) {
         </ScrollView>
       )
     case "image": {
-      const picture = pictures[node.attrs?.asset_id ?? ""]
+      const picture = media.pictures[node.attrs?.asset_id ?? ""]
       const alt = node.attrs?.alt || picture?.alt
       return picture ? (
         <Image
@@ -185,6 +202,12 @@ function Block({ node, pictures }: { node: RichTextNode; pictures: Pictures }) {
         />
       ) : null
     }
+    case "video": {
+      const video = media.videos[node.attrs?.asset_id ?? ""]
+      return video ? (
+        <VideoBlock key={video.media_url} video={video} alt={node.attrs?.alt || video.alt} />
+      ) : null
+    }
     case "horizontalRule":
       return <View style={[styles.rule, line]} />
     case "table":
@@ -192,7 +215,7 @@ function Block({ node, pictures }: { node: RichTextNode; pictures: Pictures }) {
         <View key={i} style={styles.row}>
           {row.content?.map((cell, j) => (
             <View key={j} style={styles.fill}>
-              <RichText nodes={cell.content} pictures={pictures} />
+              <RichText nodes={cell.content} media={media} />
             </View>
           ))}
         </View>
@@ -200,6 +223,22 @@ function Block({ node, pictures }: { node: RichTextNode; pictures: Pictures }) {
     default:
       return inside
   }
+}
+
+/** The player is made on a tap, as it starts to download its video at once. */
+function VideoBlock({ video, alt }: { video: Video; alt: string }) {
+  const [playing, setPlaying] = useState(false)
+  if (playing) return <Player url={video.media_url} alt={alt} />
+  return (
+    <Pressable accessibilityRole="button" onPress={() => setPlaying(true)} style={styles.video}>
+      <Text style={styles.videoText}>{alt ? `Play video: ${alt}` : "Play video"}</Text>
+    </Pressable>
+  )
+}
+
+function Player({ url, alt }: { url: string; alt: string }) {
+  const player = useVideoPlayer(url, (player) => player.play())
+  return <VideoView player={player} accessibilityLabel={alt} style={styles.video} />
 }
 
 async function open(href: string) {
@@ -242,6 +281,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   quote: { borderLeftWidth: 3, paddingLeft: 12 },
   rule: { borderTopWidth: 1 },
+  video: { width: "100%", aspectRatio: 16 / 9, justifyContent: "center", backgroundColor: "#000" },
+  videoText: { padding: 16, color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center" },
   bold: { fontWeight: "700" },
   italic: { fontStyle: "italic" },
   underline: { textDecorationLine: "underline" },
@@ -340,7 +381,7 @@ export function Posts() {
           <Text accessibilityRole="header" style={[text, { fontSize: 28, fontWeight: "700" }]}>
             {post.title}
           </Text>
-          <RichText nodes={post.body?.content} pictures={post.pictures} />
+          <RichText nodes={post.body?.content} media={post} />
         </View>
       )}
     />
@@ -367,6 +408,7 @@ Press `i` or `a` where `npx expo start` runs to open the app in a simulator or a
 Import it in a component, as here, and not in a file in `src/app`: Expo's development server puts all of those into the website, where `expo-sqlite` needs [settings of its own](https://docs.expo.dev/versions/latest/sdk/sqlite/#web-setup).
 
 - **Pictures** the reader has seen come from `expo-image`'s own cache on the phone. To have the others too, call `Image.prefetch` with their URLs after a refresh. The phone may empty that cache, so for pictures that have to be there, download them with [`expo-file-system`](https://docs.expo.dev/versions/latest/sdk/filesystem/) into the app's documents.
+- **Videos** play from the network, so not without a connection. Upload MP4 with H.264 video and AAC audio, which [plays on most phones](/guides/images#video-audio-and-other-files).
 - **Hundreds of posts** are better kept as rows in [`expo-sqlite`](https://docs.expo.dev/versions/latest/sdk/sqlite/) than as one value.
 - **To refresh when the app comes back** to the front, call `refresh` from an [`AppState`](https://reactnative.dev/docs/appstate) listener as well.
 
@@ -420,12 +462,18 @@ export function Posts() {
 }
 ```
 
-The [HTML](/guides/content-modelling#read-html-markdown-or-plain-text) has its text and attributes escaped, so it can go into the page as it is. Its pictures are up to 1,600 pixels wide and its code lines can be long, so keep both inside the page, at the end of `src/global.css`:
+The [HTML](/guides/content-modelling#read-html-markdown-or-plain-text) has its text and attributes escaped, so it can go into the page as it is. Its pictures, video players and code lines can be wider than the page, so keep them inside it, at the end of `src/global.css`:
 
 ```css src/global.css
 article img {
   max-width: 100%;
   height: auto;
+}
+
+article video {
+  width: 100%;
+  max-height: 80vh;
+  aspect-ratio: auto 16 / 9;
 }
 
 article pre {
