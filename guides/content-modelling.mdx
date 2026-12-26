@@ -200,7 +200,11 @@ A video plays as uploaded. Keep its player inside the page with CSS, which also 
 ```css
 video {
   width: 100%;
+  height: auto;
   max-height: 80vh;
+}
+
+video:not([width]) {
   aspect-ratio: auto 16 / 9;
 }
 ```
