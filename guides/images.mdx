@@ -22,7 +22,7 @@ Write processing options before `/plain/`, and a format after `@`:
 https://images.nohead.io/rs:fill:1200:630/g:sm/plain/<project>/<asset>@webp
 ```
 
-That is a 1200×630 crop, around the most interesting part of the image, as WebP. Images and SVGs also have a `preview_url`, a small WebP that fits in 640×640, for thumbnails.
+That is a 1200×630 crop, around the most interesting part of the image, as WebP. Images, SVGs and videos with a [poster](#video-audio-and-other-files) also have a `preview_url`, a small WebP that fits in 640×640, for thumbnails.
 
 ## Common options
 
@@ -88,7 +88,15 @@ Every asset also has a `file_url` once its upload completes, which downloads the
 
 ```jsx
 {asset.media_url && asset.content_type.startsWith("video/") && (
-  <video src={asset.media_url} controls preload="metadata" playsInline />
+  <video
+    src={asset.media_url}
+    poster={asset.poster_url}
+    width={asset.width}
+    height={asset.height}
+    controls
+    preload="metadata"
+    playsInline
+  />
 )}
 {asset.media_url && asset.content_type.startsWith("audio/") && (
   <audio src={asset.media_url} controls />
@@ -97,5 +105,6 @@ Every asset also has a `file_url` once its upload completes, which downloads the
 ```
 
 - Video and audio play as uploaded, with seeking. MP4, M4V, QuickTime, M4A, 3GP, WebM, Matroska, MP3, AAC, FLAC, WAV and Ogg files get a `media_url`; other types only download. MP4 (H.264 with AAC audio), MP3, AAC and WAV play in most browsers and on most devices, so prefer those: a WebM, a MOV or the HEVC video that iPhones record by default may not play everywhere. Each file must fit your plan's upload limit.
+- A video's `poster_url` is a JPEG of a frame from about a second in. It takes the same options as an `image_url`, so `imageUrl(asset.poster_url, { width: 1200, format: "webp" })` works. It arrives a few seconds after the upload, with the `width` and `height`, which are the poster's: a larger video's is scaled down to fit 2000×2000. All three stay `null` for a video over 10 minutes or 100 MB, or one that can't be read. [Videos on your site](/guides/content-modelling#videos-on-your-site) has the CSS that keeps a player inside the page.
 - A file uploaded as one of those types must be one: completing an upload whose content doesn't match its declared type fails, as it does for images.
 - Rich text can show videos too, between its blocks: see [Images and videos in rich text](/guides/content-modelling#images-in-rich-text).

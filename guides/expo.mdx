@@ -64,6 +64,10 @@ export interface Picture {
 
 export interface Video {
   media_url: string
+  /** A frame of the video, and its size: null until it's made, and for a video that gets none. */
+  poster_url: string | null
+  width: number | null
+  height: number | null
   alt: string
 }
 
@@ -107,8 +111,8 @@ function picture(asset: Asset | null): Picture | null {
   return { image_url, width, height, alt: alt ?? "" }
 }
 
-function video({ media_url, alt }: Asset): Video | null {
-  return media_url ? { media_url, alt: alt ?? "" } : null
+function video({ media_url, poster_url, width, height, alt }: Asset): Video | null {
+  return media_url ? { media_url, poster_url, width, height, alt: alt ?? "" } : null
 }
 
 function byId<T>(assets: Asset[] = [], read: (asset: Asset) => T | null): Record<string, T> {
@@ -228,17 +232,28 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
 /** The player is made on a tap, as it starts to download its video at once. */
 function VideoBlock({ video, alt }: { video: Video; alt: string }) {
   const [playing, setPlaying] = useState(false)
-  if (playing) return <Player url={video.media_url} alt={alt} />
+  const aspectRatio = video.width && video.height ? video.width / video.height : 16 / 9
+  if (playing) return <Player url={video.media_url} alt={alt} aspectRatio={aspectRatio} />
   return (
-    <Pressable accessibilityRole="button" onPress={() => setPlaying(true)} style={styles.video}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => setPlaying(true)}
+      style={[styles.video, { aspectRatio }]}
+    >
+      {video.poster_url && (
+        <Image
+          source={imageUrl(video.poster_url, { width: 1200, format: "webp" })}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
       <Text style={styles.videoText}>{alt ? `Play video: ${alt}` : "Play video"}</Text>
     </Pressable>
   )
 }
 
-function Player({ url, alt }: { url: string; alt: string }) {
+function Player({ url, alt, aspectRatio }: { url: string; alt: string; aspectRatio: number }) {
   const player = useVideoPlayer(url, (player) => player.play())
-  return <VideoView player={player} accessibilityLabel={alt} style={styles.video} />
+  return <VideoView player={player} accessibilityLabel={alt} style={[styles.video, { aspectRatio }]} />
 }
 
 async function open(href: string) {
@@ -281,8 +296,16 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   quote: { borderLeftWidth: 3, paddingLeft: 12 },
   rule: { borderTopWidth: 1 },
-  video: { width: "100%", aspectRatio: 16 / 9, justifyContent: "center", backgroundColor: "#000" },
-  videoText: { padding: 16, color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center" },
+  video: { width: "100%", justifyContent: "center", backgroundColor: "#000" },
+  videoText: {
+    padding: 16,
+    color: "#fff",
+    // Keeps the words readable over the poster.
+    backgroundColor: "rgba(0, 0, 0, 0.6)",
+    fontSize: 17,
+    fontWeight: "700",
+    textAlign: "center",
+  },
   bold: { fontWeight: "700" },
   italic: { fontStyle: "italic" },
   underline: { textDecorationLine: "underline" },
