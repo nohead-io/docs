@@ -69,7 +69,7 @@ Without an SDK or the CLI, an upload takes three requests. The file goes straigh
     ```
   </Step>
   <Step title="Complete it">
-    The API checks the file has the declared size and type, reads the `width` and `height` of an image or a video (MP4, M4V, MOV or WebM) and marks the asset `ready`. Only ready assets can be used in records.
+    The API checks the file has the declared size and type, reads an image's dimensions and marks the asset `ready`. Only ready assets can be used in records.
 
     ```bash
     curl -X POST "https://api.nohead.io/v1/assets/ast_01J9ZQ3F8X/complete" \
@@ -78,17 +78,15 @@ Without an SDK or the CLI, an upload takes three requests. The file goes straigh
   </Step>
 </Steps>
 
-A video's `width` and `height` are as it is displayed, with its rotation applied, and `null` when they aren't known, as for a video uploaded before Nohead read them.
-
 Completing is safe to retry: a ready asset comes back unchanged. `422 upload_missing` means the file hasn't arrived yet; `422 upload_mismatch` means it differs from what you declared, and the asset is marked `failed`, so start a new upload. A project can have 100 uploads in progress at a time (`409 too_many_uploads`), and uploads never completed are removed after a day.
 
 Agents connected to the [MCP server](/guides/mcp#images-and-files) upload in the same steps, with its `start_upload` and `complete_upload` tools.
 
 ## Alt text and filenames
 
-An asset's `alt` text says what an image or a video shows, for screen readers and search engines. An image or a video in rich text has its own `alt`, the only one its HTML and Markdown have: the editor in the web app starts it with the asset's, and through the API you set it yourself. The `filename` is the name the file downloads under.
+An asset's `alt` text says what an image or a video shows, for screen readers and search engines. An image or a video in rich text has its own `alt`, which the web app's editor starts with the asset's. The `filename` is the name the file downloads under.
 
-Set the alt text when you upload (`alt` above), or later. In the web app, open an asset on the **Assets** page, change its **Filename** or **Alt text** (**Description** for a video) and choose **Save**. Through the API:
+Set the alt text when you upload (`alt` above), or later. In the web app, open an asset on the **Assets** page, change its **Filename** or **Alt text** and choose **Save**. Through the API:
 
 ```bash
 curl -X PATCH "https://api.nohead.io/v1/assets/ast_01J9ZQ3F8X" \

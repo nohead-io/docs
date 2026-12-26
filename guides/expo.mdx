@@ -133,13 +133,11 @@ A phone has no HTML, so the app reads rich text as [the document](/guides/conten
 
 ```tsx src/components/rich-text.tsx
 import { imageUrl } from "@nohead/sdk/images"
-import { useEvent } from "expo"
 import { Image } from "expo-image"
 import { useTheme } from "expo-router"
 import { useVideoPlayer, VideoView } from "expo-video"
-import { type ReactNode, useEffect, useState } from "react"
-import { AccessibilityInfo, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { type ReactNode, useState } from "react"
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import type { Post, RichTextNode, Video } from "@/app/api/posts+api"
 
 /** Your website, for links in rich text that are relative, such as `/about`. */
@@ -194,7 +192,7 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
       )
     case "image": {
       const picture = media.pictures[node.attrs?.asset_id ?? ""]
-      const alt = node.attrs?.alt ?? picture?.alt
+      const alt = node.attrs?.alt || picture?.alt
       return picture ? (
         <Image
           source={imageUrl(picture, { width: 1200, format: "webp" })}
@@ -205,10 +203,9 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
       ) : null
     }
     case "video": {
-      // A server that isn't updated yet sends no videos.
-      const video = media.videos?.[node.attrs?.asset_id ?? ""]
+      const video = media.videos[node.attrs?.asset_id ?? ""]
       return video ? (
-        <VideoBlock key={video.media_url} video={video} alt={node.attrs?.alt ?? video.alt} />
+        <VideoBlock key={video.media_url} video={video} alt={node.attrs?.alt || video.alt} />
       ) : null
     }
     case "horizontalRule":
@@ -228,50 +225,20 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
   }
 }
 
-const CANNOT_PLAY =
-  "The video can't be played here. If you have no connection, close it and try again later."
-
-/** A button that opens the player: a player starts to download its video as soon as it's made. */
+/** The player is made on a tap, as it starts to download its video at once. */
 function VideoBlock({ video, alt }: { video: Video; alt: string }) {
   const [playing, setPlaying] = useState(false)
-  const close = () => setPlaying(false)
+  if (playing) return <Player url={video.media_url} alt={alt} />
   return (
-    <>
-      <Pressable accessibilityRole="button" onPress={() => setPlaying(true)} style={styles.video}>
-        <Text style={styles.videoText}>{alt ? `Play video: ${alt}` : "Play video"}</Text>
-      </Pressable>
-      <Modal
-        visible={playing}
-        onRequestClose={close}
-        animationType="slide"
-        supportedOrientations={["portrait", "landscape"]}
-      >
-        <Player url={video.media_url} alt={alt} onClose={close} />
-      </Modal>
-    </>
+    <Pressable accessibilityRole="button" onPress={() => setPlaying(true)} style={styles.video}>
+      <Text style={styles.videoText}>{alt ? `Play video: ${alt}` : "Play video"}</Text>
+    </Pressable>
   )
 }
 
-function Player({ url, alt, onClose }: { url: string; alt: string; onClose: () => void }) {
+function Player({ url, alt }: { url: string; alt: string }) {
   const player = useVideoPlayer(url, (player) => player.play())
-  const { status } = useEvent(player, "statusChange", { status: player.status })
-  const failed = status === "error"
-  useEffect(() => {
-    if (failed) AccessibilityInfo.announceForAccessibility(CANNOT_PLAY)
-  }, [failed])
-  return (
-    <SafeAreaView style={styles.player}>
-      <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}>
-        <Text style={styles.videoText}>Close</Text>
-      </Pressable>
-      {failed ? (
-        <Text style={styles.videoText}>{CANNOT_PLAY}</Text>
-      ) : (
-        // Not `accessible`, which would hide the player's controls from screen readers.
-        <VideoView player={player} accessibilityLabel={alt} style={styles.fill} />
-      )}
-    </SafeAreaView>
-  )
+  return <VideoView player={player} accessibilityLabel={alt} style={styles.video} />
 }
 
 async function open(href: string) {
@@ -314,10 +281,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   quote: { borderLeftWidth: 3, paddingLeft: 12 },
   rule: { borderTopWidth: 1 },
-  video: { width: "100%", minHeight: 200, justifyContent: "center", backgroundColor: "#000" },
+  video: { width: "100%", aspectRatio: 16 / 9, justifyContent: "center", backgroundColor: "#000" },
   videoText: { padding: 16, color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center" },
-  player: { flex: 1, backgroundColor: "#000" },
-  close: { alignSelf: "flex-end" },
   bold: { fontWeight: "700" },
   italic: { fontStyle: "italic" },
   underline: { textDecorationLine: "underline" },
@@ -326,8 +291,6 @@ const styles = StyleSheet.create({
   code: { fontFamily: process.env.EXPO_OS === "ios" ? "Menlo" : "monospace" },
 })
 ```
-
-A new project is locked to portrait, and its videos with it, except in the player's full screen on Android, which turns with the phone. To let people turn the phone everywhere, set `orientation` to `default` in `app.json` and build the app again.
 
 Put your website's address in `SITE`. Editors can link to a page of your site as `/about`, which a phone can't open without it.
 
@@ -445,7 +408,7 @@ Press `i` or `a` where `npx expo start` runs to open the app in a simulator or a
 Import it in a component, as here, and not in a file in `src/app`: Expo's development server puts all of those into the website, where `expo-sqlite` needs [settings of its own](https://docs.expo.dev/versions/latest/sdk/sqlite/#web-setup).
 
 - **Pictures** the reader has seen come from `expo-image`'s own cache on the phone. To have the others too, call `Image.prefetch` with their URLs after a refresh. The phone may empty that cache, so for pictures that have to be there, download them with [`expo-file-system`](https://docs.expo.dev/versions/latest/sdk/filesystem/) into the app's documents.
-- **Videos** play from the network. Without a connection, the player says that it can't play the video. [A format the phone doesn't play](/guides/images#video-audio-and-other-files) gets the same message, or on some Android phones only its sound, so upload MP4 with H.264 video and AAC audio.
+- **Videos** play from the network, so not without a connection. Upload MP4 with H.264 video and AAC audio, which [plays on most phones](/guides/images#video-audio-and-other-files).
 - **Hundreds of posts** are better kept as rows in [`expo-sqlite`](https://docs.expo.dev/versions/latest/sdk/sqlite/) than as one value.
 - **To refresh when the app comes back** to the front, call `refresh` from an [`AppState`](https://reactnative.dev/docs/appstate) listener as well.
 
@@ -502,10 +465,15 @@ export function Posts() {
 The [HTML](/guides/content-modelling#read-html-markdown-or-plain-text) has its text and attributes escaped, so it can go into the page as it is. Its pictures, video players and code lines can be wider than the page, so keep them inside it, at the end of `src/global.css`:
 
 ```css src/global.css
-article img,
-article video {
+article img {
   max-width: 100%;
   height: auto;
+}
+
+article video {
+  width: 100%;
+  max-height: 80vh;
+  aspect-ratio: auto 16 / 9;
 }
 
 article pre {
