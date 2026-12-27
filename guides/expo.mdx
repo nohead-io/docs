@@ -45,15 +45,7 @@ A server needs `"output": "server"` under `web` in app.json. A new project has i
 A file whose name ends in `+api.ts` is an [API route](https://docs.expo.dev/router/web/api-routes/): it runs on your server and never becomes part of the app. This one answers `/api/posts` with what the app shows, and nothing else:
 
 ```ts src/app/api/posts+api.ts
-import { Nohead, type Asset } from "@nohead/sdk"
-
-export interface RichTextNode {
-  type: string
-  text?: string
-  marks?: { type: string; attrs?: { href?: string } }[]
-  attrs?: { level?: number; start?: number; asset_id?: string; alt?: string | null }
-  content?: RichTextNode[]
-}
+import { Nohead, type Asset, type RichTextNode } from "@nohead/sdk"
 
 export interface Picture {
   image_url: string
@@ -135,13 +127,14 @@ Start the project with `npx expo start` and open [localhost:8081/api/posts](http
 A phone has no HTML, so the app reads rich text as [the document](/guides/content-modelling#the-document) and draws each block with a native component. This one draws every block and mark that Nohead's editor has:
 
 ```tsx src/components/rich-text.tsx
+import type { RichTextNode } from "@nohead/sdk"
 import { imageUrl } from "@nohead/sdk/images"
 import { Image } from "expo-image"
 import { useTheme } from "expo-router"
 import { useVideoPlayer, VideoView } from "expo-video"
 import { type ReactNode, useState } from "react"
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
-import type { Post, RichTextNode, Video } from "@/app/api/posts+api"
+import type { Post, Video } from "@/app/api/posts+api"
 
 /** Your website, for links in rich text that are relative, such as `/about`. */
 const SITE = "https://www.example.com"
