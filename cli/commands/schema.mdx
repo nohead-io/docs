@@ -20,6 +20,23 @@ nohead schema pull [options]
 |---|---|
 | `--output <file>` | Where to write it. Default: `nohead.schema.yaml`. |
 
+## `nohead schema types`
+
+Write a TypeScript interface for each collection's record data, from the schema file.
+
+```bash
+nohead schema types [options] [file]
+```
+
+| Argument | |
+|---|---|
+| `[file]` | Schema file. |
+
+| Option | |
+|---|---|
+| `--remote` | Read the project's schema instead of a file. |
+| `--output <file>` | Where to write them (- for stdout) Default: `nohead-types.d.ts`. |
+
 ## `nohead schema diff`
 
 Show what push would change.
