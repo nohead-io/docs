@@ -68,7 +68,6 @@ export interface Video {
   poster_url: string | null
   width: number | null
   height: number | null
-  alt: string
 }
 
 export interface Post {
@@ -111,8 +110,8 @@ function picture(asset: Asset | null): Picture | null {
   return { image_url, width, height, alt: alt ?? "" }
 }
 
-function video({ media_url, poster_url, width, height, alt }: Asset): Video | null {
-  return media_url ? { media_url, poster_url, width, height, alt: alt ?? "" } : null
+function video({ media_url, poster_url, width, height }: Asset): Video | null {
+  return media_url ? { media_url, poster_url, width, height } : null
 }
 
 function byId<T>(assets: Asset[] = [], read: (asset: Asset) => T | null): Record<string, T> {
@@ -196,7 +195,7 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
       )
     case "image": {
       const picture = media.pictures[node.attrs?.asset_id ?? ""]
-      const alt = node.attrs?.alt || picture?.alt
+      const alt = node.attrs?.alt ?? ""
       return picture ? (
         <Image
           source={imageUrl(picture, { width: 1200, format: "webp" })}
@@ -209,7 +208,7 @@ function Block({ node, media }: { node: RichTextNode; media: Media }) {
     case "video": {
       const video = media.videos[node.attrs?.asset_id ?? ""]
       return video ? (
-        <VideoBlock key={video.media_url} video={video} alt={node.attrs?.alt || video.alt} />
+        <VideoBlock key={video.media_url} video={video} alt={node.attrs?.alt ?? ""} />
       ) : null
     }
     case "horizontalRule":
@@ -314,6 +313,8 @@ const styles = StyleSheet.create({
   code: { fontFamily: process.env.EXPO_OS === "ios" ? "Menlo" : "monospace" },
 })
 ```
+
+An image's or a video's alt text is the one the editor gave it in the text, `node.attrs.alt`. Don't fill an empty one from the asset's `alt`: empty means it's decorative.
 
 Put your website's address in `SITE`. Editors can link to a page of your site as `/about`, which a phone can't open without it.
 
