@@ -106,6 +106,10 @@ Push applies changes one at a time through the API, so if one is refused partway
 nohead schema push --yes --note "Add summaries"
 ```
 
+## TypeScript types
+
+`nohead schema types` writes a TypeScript interface for each collection's record data from the file, to `nohead-types.d.ts`. Run it after each change to the file, or with `--remote` to read the project instead. [Typed record data](/sdks/typescript#typed-record-data) shows how to use them.
+
 ## In CI
 
 Keep `nohead.schema.yaml` in the repository and let CI apply it once a change is merged. A GitHub Actions job could look like this, with the CLI's version [pinned](/cli/overview#install) so that upgrading it is a change you make:
@@ -128,9 +132,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      - run: npx --yes nohead@0.16 schema diff
+      - run: npx --yes nohead@0.17 schema diff
       - if: github.event_name == 'push'
-        run: npx --yes nohead@0.16 schema push --yes
+        run: npx --yes nohead@0.17 schema push --yes
 ```
 
 <Note>

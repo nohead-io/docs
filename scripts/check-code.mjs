@@ -50,6 +50,13 @@ interface ImportMeta {
   env: { [name: string]: string | undefined }
 }
 `,
+  // What `nohead schema types` writes.
+  "nohead-types.d.ts": `
+export interface BlogPostsData {
+  title: string
+  summary?: string
+}
+`,
   "prelude.py": `
 from typing import Any
 
@@ -195,7 +202,8 @@ writeFileSync(
   JSON.stringify({
     compilerOptions: {
       target: "es2022",
-      module: "nodenext",
+      // As bundlers resolve imports: a relative one needs no extension.
+      module: "preserve",
       strict: true,
       noEmit: true,
       skipLibCheck: true,

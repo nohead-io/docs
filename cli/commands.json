@@ -444,7 +444,7 @@
             },
             {
               "flags": "--returned [list]",
-              "description": "public search hits return this field; or, comma-separated, an asset's parts (image_url, dimensions, alt, file_url, filename, content_type) or the related collection's field keys"
+              "description": "public search hits return this field; or, comma-separated, an asset's parts (image_url, dimensions, alt, duration_ms, file_url, filename, content_type) or the related collection's field keys"
             },
             {
               "flags": "--no-returned",
@@ -574,7 +574,7 @@
             },
             {
               "flags": "--returned [list]",
-              "description": "public search hits return this field; or, comma-separated, an asset's parts (image_url, dimensions, alt, file_url, filename, content_type) or the related collection's field keys"
+              "description": "public search hits return this field; or, comma-separated, an asset's parts (image_url, dimensions, alt, duration_ms, file_url, filename, content_type) or the related collection's field keys"
             },
             {
               "flags": "--no-returned",
@@ -776,7 +776,7 @@
             },
             {
               "flags": "--returned [list]",
-              "description": "public search hits return this field; or, comma-separated, an asset's parts (image_url, dimensions, alt, file_url, filename, content_type) or the related collection's field keys"
+              "description": "public search hits return this field; or, comma-separated, an asset's parts (image_url, dimensions, alt, duration_ms, file_url, filename, content_type) or the related collection's field keys"
             },
             {
               "flags": "--no-returned",
@@ -1852,6 +1852,32 @@
               "flags": "--output <file>",
               "description": "where to write it",
               "default": "nohead.schema.yaml"
+            }
+          ],
+          "commands": []
+        },
+        {
+          "name": "types",
+          "usage": "[options] [file]",
+          "description": "Write a TypeScript interface for each collection's record data, from the schema file",
+          "arguments": [
+            {
+              "name": "file",
+              "description": "schema file",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--remote",
+              "description": "read the project's schema instead of a file",
+              "default": false
+            },
+            {
+              "flags": "--output <file>",
+              "description": "where to write them (- for stdout)",
+              "default": "nohead-types.d.ts"
             }
           ],
           "commands": []

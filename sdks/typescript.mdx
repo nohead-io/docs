@@ -55,7 +55,25 @@ await nohead.records.update<Post>(id, { data: { title: "Hello again" } })
 
 The type is a promise you make; nothing is checked at runtime. The record type itself is `Nohead.Record<Post>`, also exported as `NoheadRecord`. Field names stay as the API sends them (`published_at`, `data`), so the [API reference](/api-reference/overview) applies as it is.
 
-On a collection's **Schema** tab in the web app, the **Record shape** card's **TypeScript** tab shows its record data as an interface.
+The CLI writes these interfaces for you, one for each collection, from your [schema file](/guides/schema-as-code) or, with `--remote`, from the project:
+
+```bash
+nohead schema types    # writes nohead-types.d.ts
+```
+
+A `blog-posts` collection becomes `BlogPostsData`:
+
+```ts
+import type { BlogPostsData } from "./nohead-types"
+
+const posts = await nohead.records.list<BlogPostsData>("blog-posts")
+```
+
+- Fields that aren't required are optional: the API leaves an empty one out.
+- A collection with rich text takes the type a read gets it as: `PagesData<string>` for HTML, Markdown or plain text, and `PagesData<RichTextNode>` for the document, with `RichTextNode` from `@nohead/sdk`.
+- A required field can still be missing from a record that was restored from the trash, if the field became required while the record was there: restoring doesn't check required fields.
+
+In the web app, a collection's **Schema** tab shows the same for one collection: the **Record shape** card's **TypeScript** tab.
 
 What `expand` embeds takes a second type parameter. A related record is a `NoheadRecord`, whose own second type parameter types what a [dotted key](/guides/reading-content#embed-related-records-and-assets) embeds under it:
 
