@@ -1,0 +1,46 @@
+---
+title: Conference starter
+sidebarTitle: Conference
+icon: calendar-days
+description: A conference's website and its attendees' app in one Expo project, with a programme, announcements, questions for the speakers, and an app that works offline.
+---
+
+<Frame>
+  ![The conference starter's home page: “Small Corrections” in heavy dark green letters over an old map of Porto, its land printed in yellow and its water in sea green](/images/starters/conference.webp)
+</Frame>
+
+The website and the app of Small Corrections, an invented two-day conference in Porto about maps: its programme, speakers, rooms and announcements. The website runs on Cloudflare Workers, and the app on iOS and Android. Both show the same content, so a session that changes room is changed once.
+
+<Columns cols={3}>
+  <Card title="See the demo" icon="globe" href="https://starter-conference.nohead.io">
+    Small Corrections, live.
+  </Card>
+  <Card title="Repository" icon="code" href="https://github.com/nohead-io/starter-conference-expo">
+    The code on GitHub, under the MIT license.
+  </Card>
+  <Card title="Deploy to Cloudflare" icon="cloud" href="https://deploy.workers.cloudflare.com/?url=https://github.com/nohead-io/starter-conference-expo">
+    A copy of the repository, with its website built on Cloudflare Workers.
+  </Card>
+</Columns>
+
+## What it shows
+
+<Frame>
+  ![Four of the app's screens: what's on now and next, Saturday's programme with its search, a talk with its time and room, and two saved sessions that say they overlap](/images/starters/conference-app.webp)
+</Frame>
+
+- **The content model as code**: sessions, speakers, rooms and announcements, and the questions attendees send, in [`nohead.schema.yaml`](https://github.com/nohead-io/starter-conference-expo/blob/main/nohead.schema.yaml). See [Schema as code](/guides/schema-as-code).
+- **TypeScript types from the content model**, written by `nohead schema types` to [`nohead-types.d.ts`](https://github.com/nohead-io/starter-conference-expo/blob/main/nohead-types.d.ts). See [Typed record data](/sdks/typescript#typed-record-data).
+- **One module that reads the content** for the website and the app, with the SDK: [`src/lib/content.ts`](https://github.com/nohead-io/starter-conference-expo/blob/main/src/lib/content.ts). The programme is one request, with each session's room, speakers and pictures. See [Reading content](/guides/reading-content#embed-related-records-and-assets).
+- **An app with no API key in it**: it reads the whole conference from the website's server, in [`src/app/api/conference+api.ts`](https://github.com/nohead-io/starter-conference-expo/blob/main/src/app/api/conference%2Bapi.ts), and keeps it on the phone with its pictures, in [`src/mobile/conference.ts`](https://github.com/nohead-io/starter-conference-expo/blob/main/src/mobile/conference.ts). After the first start it works offline. See [Expo and React Native](/guides/expo).
+- **Rich text drawn twice**: as HTML on the website, and in the app with native text, from [the document](/guides/content-modelling#the-document) that Nohead stores, in [`src/mobile/rich-text.tsx`](https://github.com/nohead-io/starter-conference-expo/blob/main/src/mobile/rich-text.tsx). See [Content modelling](/guides/content-modelling#read-html-markdown-or-plain-text).
+- **Questions saved as unpublished records**, with a key that can only write and never leaves the server, in [`src/lib/questions.ts`](https://github.com/nohead-io/starter-conference-expo/blob/main/src/lib/questions.ts). One shows with its session once it's published. See [Writing content](/guides/writing-content).
+- **Announcements as push notifications**: when you publish one, a webhook calls the website's server, which sends it to the phones, in [`push.ts`](https://github.com/nohead-io/starter-conference-expo/blob/main/push.ts). They're optional, and off until you set them up. See [Webhooks](/guides/webhooks).
+
+The repository's commit history builds it one step at a time: the content, the website, the app, questions and announcements, then push notifications.
+
+## Set it up
+
+You can [build the app](https://github.com/nohead-io/starter-conference-expo#building-the-app) before you have a project: until you change its address, it reads from the live demo.
+
+For your own conference, the repository's README has [the content model](https://github.com/nohead-io/starter-conference-expo#the-content-model), [the demo content](https://github.com/nohead-io/starter-conference-expo#the-demo-content), the two [API keys](https://github.com/nohead-io/starter-conference-expo#keys) it needs, and [deploying to Cloudflare Workers](https://github.com/nohead-io/starter-conference-expo#deploying-to-cloudflare-workers). It also covers [making it your own](https://github.com/nohead-io/starter-conference-expo#make-it-your-own) and [push notifications](https://github.com/nohead-io/starter-conference-expo#push-notifications).

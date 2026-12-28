@@ -329,7 +329,8 @@
             "pages": [
               "starters/portfolio",
               "starters/job-board",
-              "starters/real-estate"
+              "starters/real-estate",
+              "starters/conference"
             ]
           }
         ]
