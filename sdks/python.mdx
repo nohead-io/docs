@@ -8,7 +8,7 @@ description: "nohead on PyPI, sync and async: install, configure, the async clie
 pip install nohead
 ```
 
-It needs Python 3.11 or newer. Its dependencies are httpx and Pydantic 2. Use it on servers: API keys are secrets. The [overview](/sdks/overview) covers reading and writing, retries, errors, uploads and webhooks, with examples in every language.
+It needs Python 3.11 or newer. Its dependencies are httpx2 and Pydantic 2. Use it on servers: API keys are secrets. The [overview](/sdks/overview) covers reading and writing, retries, errors, uploads and webhooks, with examples in every language.
 
 ## Configure the client
 
@@ -35,7 +35,7 @@ nohead = Nohead(
 | `warnings` | `True` | Warns (`NoheadWarning`) about deprecated operations and plan usage, once each. |
 | `on_retry` | none | Called with a `RetryEvent` (its attempt, delay, URL, status and error) before each retry. |
 | `rich_text` | `"document"` | How [rich text](/guides/content-modelling#rich-text) fields read in the records and drafts returned: `"document"`, `"html"`, `"markdown"` or `"text"`. A call's own `rich_text` overrides it. |
-| `http_client` | a new `httpx.Client` | Bring your own for proxies or custom transports. |
+| `http_client` | a new `httpx2.Client` | Bring your own for proxies or custom transports. |
 
 Close the client when you're done with it, or use it as a context manager (`with Nohead() as nohead:`). `nohead.with_options(timeout=5, max_retries=0)` returns a client with another `timeout`, `max_retries`, `on_retry` or `rich_text`, or more `headers` (added to the client's), that shares the same connections and project.
 
